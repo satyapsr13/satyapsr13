@@ -1,10 +1,11 @@
 "use client";
 
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { Command } from "lucide-react";
+import { Command, Compass } from "lucide-react";
 import { useState } from "react";
 import { profile } from "@/lib/data";
 import CommandPalette from "./CommandPalette";
+import { usePortfolioOverlays } from "./PortfolioProvider";
 
 const links = [
   { href: "#architecture", label: "architecture" },
@@ -21,6 +22,7 @@ export default function Nav() {
   useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 24));
   const [hovered, setHovered] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { openMissionDispatch } = usePortfolioOverlays();
 
   return (
     <>
@@ -60,6 +62,14 @@ export default function Nav() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openMissionDispatch("contest")}
+              className="hidden items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 font-mono text-[11px] text-amber-300 transition hover:border-amber-400/60 lg:inline-flex"
+            >
+              <Compass className="h-3 w-3" />
+              <span>Challenge / Co-Pilot</span>
+            </button>
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}

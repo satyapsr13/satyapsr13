@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, type Variants } from "framer-motion";
-import { ArrowDownRight, Check, Copy, FileText } from "lucide-react";
+import { ArrowDownRight, Check, Compass, Copy, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { heroMetrics, profile, telemetry } from "@/lib/data";
 import PacketMesh from "./PacketMesh";
@@ -87,7 +87,8 @@ export function TelemetryBadge() {
 }
 
 export default function Hero() {
-  const { openResume, copyRecruiterPitch, copiedPitch } = usePortfolioOverlays();
+  const { openResume, openMissionDispatch, copyRecruiterPitch, copiedPitch } =
+    usePortfolioOverlays();
 
   return (
     <section id="top" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-24">
@@ -147,6 +148,14 @@ export default function Hero() {
           >
             {copiedPitch ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copiedPitch ? "Pitch Copied" : "Copy Recruiter Pitch"}
+          </button>
+          <button
+            type="button"
+            onClick={() => openMissionDispatch("contest")}
+            className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 font-mono text-xs text-amber-300 transition hover:border-amber-400/60"
+          >
+            <Compass className="h-4 w-4" />
+            Challenge / Co-Pilot
           </button>
         </motion.div>
 

@@ -733,3 +733,261 @@ export const travelGlobeData: TravelGlobeData = {
     },
   ],
 };
+
+// ─── Endurance & Strava Telemetry ────────────────────────────────────────────
+
+export type StravaActivityDiscipline = "Run" | "Ride" | "Recovery";
+
+export type StravaChallengeBadge = {
+  id: string;
+  title: string;
+  status: string;
+  icon: "bike" | "flame";
+};
+
+export type StravaWeeklyRhythmItem = {
+  week: string;
+  runKm: number;
+  rideKm: number;
+  activeMins: number;
+};
+
+/**
+ * Privacy-sanitized Strava activity entry (no GPS start/end coordinates).
+ * Update or append entries here to add new milestones without editing JSX.
+ */
+export type StravaFeaturedActivity = {
+  id: string;
+  title: string;
+  discipline: StravaActivityDiscipline;
+  distance: string;
+  movingTime: string;
+  paceOrElevation: string;
+  note: string;
+  /** Normalized SVG viewBox (0..120 x 0..95) route trace for privacy-safe rendering. */
+  svgRoutePath: string;
+};
+
+export type StravaTelemetryData = {
+  /** Replace with your direct Strava athlete URL (e.g. https://www.strava.com/athletes/123456). */
+  profileUrl: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  headlineMetrics: {
+    activeStreak: string;
+    totalActivities: string;
+    best15K: string;
+    best5KPace: string;
+    peakClimb: string;
+  };
+  challengeBadges: StravaChallengeBadge[];
+  weeklyRhythm: StravaWeeklyRhythmItem[];
+  featuredActivities: StravaFeaturedActivity[];
+  architectureNote: {
+    title: string;
+    summary: string;
+    pillars: string[];
+  };
+};
+
+export const stravaTelemetryData: StravaTelemetryData = {
+  profileUrl: "https://www.strava.com/", // TODO: replace with your direct Strava athlete URL
+  badge: "// ENDURANCE_TELEMETRY",
+  title: "Strava & Endurance Log",
+  subtitle:
+    "Eight consecutive weeks of aerobic base building, highway cycling loops, and tempo blocks — privacy-sanitized with geofence stripping.",
+  headlineMetrics: {
+    activeStreak: "8 Weeks",
+    totalActivities: "73 Logged",
+    best15K: "1:41:38 (Day 47)",
+    best5KPace: "5:30 /km (Day 40)",
+    peakClimb: "412m Gain (Day 43)",
+  },
+  challengeBadges: [
+    {
+      id: "nov-ride-200k",
+      title: "November Ride 200K",
+      status: "Completed",
+      icon: "bike",
+    },
+    {
+      id: "nov-sweat-180",
+      title: "November 180 Min Sweat",
+      status: "Completed",
+      icon: "flame",
+    },
+  ],
+  weeklyRhythm: [
+    { week: "W1", runKm: 12, rideKm: 28, activeMins: 165 },
+    { week: "W2", runKm: 16, rideKm: 35, activeMins: 195 },
+    { week: "W3", runKm: 14, rideKm: 44, activeMins: 210 },
+    { week: "W4", runKm: 20, rideKm: 52, activeMins: 245 },
+    { week: "W5", runKm: 18, rideKm: 64, activeMins: 260 },
+    { week: "W6", runKm: 24, rideKm: 58, activeMins: 275 },
+    { week: "W7", runKm: 22, rideKm: 74, activeMins: 310 },
+    { week: "W8", runKm: 29, rideKm: 82, activeMins: 345 },
+  ],
+  featuredActivities: [
+    {
+      id: "day-47-15k",
+      title: "Day 47 — 15K Endurance Run",
+      discipline: "Run",
+      distance: "15.0 km",
+      movingTime: "1:41:38",
+      paceOrElevation: "6:46 /km",
+      note: "Long aerobic base build — 15K milestone",
+      svgRoutePath: "M10,80 Q35,20 60,55 T110,25",
+    },
+    {
+      id: "day-44-1-ride",
+      title: "Day 44.1 — Endurance Cycling Session",
+      discipline: "Ride",
+      distance: "40.2 km",
+      movingTime: "1:52:10",
+      paceOrElevation: "21.5 km/h",
+      note: "High-cadence highway endurance ride",
+      svgRoutePath: "M10,60 C30,10 70,90 110,30",
+    },
+    {
+      id: "day-43-climb",
+      title: "Day 43 — Elevation Climb Ride",
+      discipline: "Ride",
+      distance: "32.5 km",
+      movingTime: "1:38:00",
+      paceOrElevation: "412m Elevation",
+      note: "Hill climb conditioning & stamina push",
+      svgRoutePath: "M10,85 L45,45 L75,60 L110,15",
+    },
+    {
+      id: "day-40-5k-tempo",
+      title: "Day 40 — 5K Tempo Run",
+      discipline: "Run",
+      distance: "5.0 km",
+      movingTime: "27:30",
+      paceOrElevation: "5:30 /km PR",
+      note: "Threshold speed work & negative splits",
+      svgRoutePath: "M10,50 Q60,15 110,50",
+    },
+    {
+      id: "recovery-mobility",
+      title: "Recovery & Mobility Session",
+      discipline: "Recovery",
+      distance: "3.2 km",
+      movingTime: "38:00",
+      paceOrElevation: "Zone 1-2",
+      note: "Active recovery walk & mobility reset",
+      svgRoutePath: "M10,50 L110,50",
+    },
+  ],
+  architectureNote: {
+    title: "Privacy-First Strava Pipeline",
+    summary:
+      "Designed with OAuth2 token refresh + edge caching, automatic geofence coordinate stripping for home privacy, and graceful static JSON fallback.",
+    pillars: [
+      "OAuth2 refresh-token exchange cached at the edge to stay well inside Strava's 100 req / 15 min quota",
+      "Geofence sanitization strips start/end lat-lng points into relative SVG polylines before serialization",
+      "Zero-runtime static JSON fallback (`stravaTelemetryData`) keeps GitHub Pages exports fast and deterministic",
+    ],
+  },
+};
+
+// ─── 4-Mode Co-Pilot & Challenge Dispatch ────────────────────────────────────
+
+export type MissionModeId = "trip" | "contest" | "running" | "cycling";
+
+export type MissionModeAccent = "amber" | "cyan" | "emerald";
+
+/**
+ * Single dispatch mode configuration for MissionDispatchModal.
+ * Edit presets or templates here without modifying UI components.
+ */
+export type MissionDispatchMode = {
+  id: MissionModeId;
+  label: string;
+  shortLabel: string;
+  badge: string;
+  accent: MissionModeAccent;
+  placeholderTarget: string;
+  presets: string[];
+  messageTemplate: string;
+};
+
+export type MissionDispatchData = {
+  phoneNumber: string;
+  title: string;
+  subtitle: string;
+  modes: MissionDispatchMode[];
+};
+
+export const missionDispatchData: MissionDispatchData = {
+  phoneNumber: "918085746780",
+  title: "Co-Pilot & Challenge Dispatch",
+  subtitle: "Pick a mission mode, select a preset or drop your own target, and send a pre-filled WhatsApp ping.",
+  modes: [
+    {
+      id: "trip",
+      label: "Trip / Expedition",
+      shortLabel: "Trip",
+      badge: "EXPEDITION",
+      accent: "amber",
+      placeholderTarget: "e.g., Spiti Valley, Ladakh, Sandhan Valley...",
+      presets: [
+        "Himalayan Trek",
+        "Weekend Road Trip",
+        "Backpacking",
+        "Monsoon Trail",
+      ],
+      messageTemplate:
+        "Hey Satya! Saw your travel globe on your portfolio. Want to plan a {preset} ({customNote}) together!",
+    },
+    {
+      id: "contest",
+      label: "Coding Contest / Pair Prep",
+      shortLabel: "Contest",
+      badge: "ALGO & SYSTEM DESIGN",
+      accent: "cyan",
+      placeholderTarget: "e.g., Weekly Contest 428 / Distributed Cache HLD",
+      presets: [
+        "LeetCode Weekly Contest",
+        "Mock System Design (HLD/LLD)",
+        "DSA Sprint",
+        "Open Source Collab",
+      ],
+      messageTemplate:
+        "Hey Satya (@satyapsr13)! Checked out your portfolio. Let's team up for {preset} ({customNote})!",
+    },
+    {
+      id: "running",
+      label: "Running Partner / Challenge",
+      shortLabel: "Running",
+      badge: "5K / 15K / HALF MARATHON",
+      accent: "emerald",
+      placeholderTarget: "e.g., Sub-25 5K or Sunday 15K virtual sync",
+      presets: [
+        "5K Tempo Challenge",
+        "10K–15K Long Run",
+        "Half Marathon Prep",
+        "Strava Club Sync",
+      ],
+      messageTemplate:
+        "Hey Satya! Impressive 8-week Strava streak. Down for a {preset} ({customNote})!",
+    },
+    {
+      id: "cycling",
+      label: "Cycling / Endurance Ride",
+      shortLabel: "Cycling",
+      badge: "40K–100K MTB",
+      accent: "emerald",
+      placeholderTarget: "e.g., Dawn 40K loop or 400m+ climb session",
+      presets: [
+        "40KM Morning Ride",
+        "Hill Climb Session",
+        "100K Century Prep",
+        "Strava Ride Sync",
+      ],
+      messageTemplate:
+        "Hey Satya! Saw your cycling telemetry on your site. Let's sync up for a {preset} ({customNote})!",
+    },
+  ],
+};

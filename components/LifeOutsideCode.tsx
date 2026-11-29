@@ -23,7 +23,8 @@ import {
   type LifeCategory,
   type OfflineTelemetryStatus,
 } from "@/src/data/data";
-import TripInviteModal from "./TripInviteModal";
+import { usePortfolioOverlays } from "./PortfolioProvider";
+import StravaTelemetry from "./StravaTelemetry";
 
 const TravelGlobe = dynamic(() => import("./TravelGlobe"), {
   ssr: false,
@@ -375,14 +376,12 @@ function PostLightboxModal({
 }
 
 export default function LifeOutsideCode() {
+  const { openMissionDispatch } = usePortfolioOverlays();
   const [activeCategory, setActiveCategory] = useState<LifeCategory>("All");
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
-  const [tripModalOpen, setTripModalOpen] = useState(false);
-  const [tripDestination, setTripDestination] = useState<string | undefined>(undefined);
 
   const openTripModal = (preselectedDestination?: string) => {
-    setTripDestination(preselectedDestination);
-    setTripModalOpen(true);
+    openMissionDispatch("trip", preselectedDestination);
   };
 
   const filteredPosts = useMemo(() => {
@@ -484,7 +483,10 @@ export default function LifeOutsideCode() {
         {/* 2. Interactive 3D Expedition Globe + Flight Log */}
         <TravelGlobe onOpenTripModal={openTripModal} />
 
-        {/* 3. Interactive Category Filter Pills */}
+        {/* 3. Endurance & Strava Telemetry */}
+        <StravaTelemetry />
+
+        {/* 4. Interactive Category Filter Pills */}
         <div
           role="tablist"
           aria-label="Filter life & travel posts"
@@ -536,7 +538,7 @@ export default function LifeOutsideCode() {
         </motion.div>
       </div>
 
-      {/* 4. Interactive Lightbox / Reel Preview Modal */}
+      {/* 5. Interactive Lightbox / Reel Preview Modal */}
       <AnimatePresence>
         {selectedPost && (
           <PostLightboxModal
@@ -548,13 +550,6 @@ export default function LifeOutsideCode() {
           />
         )}
       </AnimatePresence>
-
-      {/* 5. Expedition Boarding Pass / WhatsApp Dispatch Modal */}
-      <TripInviteModal
-        open={tripModalOpen}
-        onClose={() => setTripModalOpen(false)}
-        initialDestination={tripDestination}
-      />
     </section>
   );
 }

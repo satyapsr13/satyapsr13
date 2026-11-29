@@ -3,13 +3,15 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import { profile, recruiterPitch, type CaseStudyId } from "@/src/data/data";
+import { profile, recruiterPitch, type CaseStudyId, type MissionModeId } from "@/src/data/data";
 import CaseStudyDrawer from "./CaseStudyDrawer";
+import MissionDispatchModal from "./MissionDispatchModal";
 import ResumeModal from "./ResumeModal";
 
 type PortfolioOverlaysContextValue = {
   openCaseStudy: (id: CaseStudyId) => void;
   openResume: () => void;
+  openMissionDispatch: (mode?: MissionModeId, preselectedDestination?: string) => void;
   copyRecruiterPitch: () => Promise<void>;
   copiedPitch: boolean;
 };
@@ -27,6 +29,9 @@ export function usePortfolioOverlays() {
 export default function PortfolioProvider({ children }: { children: ReactNode }) {
   const [studyId, setStudyId] = useState<CaseStudyId | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [missionOpen, setMissionOpen] = useState(false);
+  const [missionMode, setMissionMode] = useState<MissionModeId>("trip");
+  const [missionDestination, setMissionDestination] = useState<string | undefined>(undefined);
   const [copiedPitch, setCopiedPitch] = useState(false);
 
   const openCaseStudy = useCallback((id: CaseStudyId) => {
@@ -36,6 +41,15 @@ export default function PortfolioProvider({ children }: { children: ReactNode })
   const openResume = useCallback(() => {
     setResumeOpen(true);
   }, []);
+
+  const openMissionDispatch = useCallback(
+    (mode: MissionModeId = "trip", preselectedDestination?: string) => {
+      setMissionMode(mode);
+      setMissionDestination(preselectedDestination);
+      setMissionOpen(true);
+    },
+    [],
+  );
 
   const copyRecruiterPitch = useCallback(async () => {
     try {
@@ -49,7 +63,13 @@ export default function PortfolioProvider({ children }: { children: ReactNode })
 
   return (
     <PortfolioOverlaysContext.Provider
-      value={{ openCaseStudy, openResume, copyRecruiterPitch, copiedPitch }}
+      value={{
+        openCaseStudy,
+        openResume,
+        openMissionDispatch,
+        copyRecruiterPitch,
+        copiedPitch,
+      }}
     >
       {children}
 
@@ -64,6 +84,13 @@ export default function PortfolioProvider({ children }: { children: ReactNode })
         onClose={() => setResumeOpen(false)}
         onCopyPitch={() => void copyRecruiterPitch()}
         copiedPitch={copiedPitch}
+      />
+
+      <MissionDispatchModal
+        open={missionOpen}
+        onClose={() => setMissionOpen(false)}
+        initialMode={missionMode}
+        initialDestination={missionDestination}
       />
 
       {/* Global copy confirmation toast */}

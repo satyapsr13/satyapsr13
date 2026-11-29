@@ -40,7 +40,8 @@ export default function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { openCaseStudy, openResume, copyRecruiterPitch, copiedPitch } = usePortfolioOverlays();
+  const { openCaseStudy, openResume, openMissionDispatch, copyRecruiterPitch, copiedPitch } =
+    usePortfolioOverlays();
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -183,6 +184,18 @@ export default function CommandPalette({
         run: () => {
           onOpenChange(false);
           void copyRecruiterPitch();
+        },
+      },
+      {
+        id: "act-mission-dispatch",
+        label: "Challenge / Co-Pilot Dispatch (WhatsApp)",
+        group: "Actions",
+        keywords: "whatsapp trip contest running cycling challenge copilot",
+        hint: "4 modes",
+        icon: <Compass className="h-4 w-4 text-amber-400" />,
+        run: () => {
+          onOpenChange(false);
+          openMissionDispatch("contest");
         },
       },
       {

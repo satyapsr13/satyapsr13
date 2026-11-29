@@ -98,7 +98,7 @@ export default function TravelGlobe({
 }: {
   onOpenTripModal: (preselectedDestination?: string) => void;
 }) {
-  const { visitedLocations, homeBaseId, initialFocus, whatsappConfig } = travelGlobeData;
+  const { visitedLocations, homeBaseId, initialFocus } = travelGlobeData;
 
   const [selectedId, setSelectedId] = useState<string>(visitedLocations[0]?.id ?? homeBaseId);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -336,7 +336,7 @@ export default function TravelGlobe({
           className="group inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-amber-400/40 bg-gradient-to-r from-amber-500/20 via-amber-500/15 to-signal/15 px-4 py-2.5 font-mono text-xs font-semibold text-amber-200 shadow-[0_0_28px_-6px_rgba(245,158,11,0.45)] transition hover:border-amber-300/70 hover:text-white md:self-auto"
         >
           <Plane className="h-3.5 w-3.5 text-amber-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          <span>{whatsappConfig.ctaButtonLabel}</span>
+          <span>Join Next Trip</span>
         </button>
       </div>
 
