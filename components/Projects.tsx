@@ -1,7 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { animate, motion, useInView, useMotionValue } from "framer-motion";
 import { ArrowUpRight, ShieldCheck, Smartphone, Star } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { profile, rishteyy } from "@/lib/data";
 import { SectionHeading, SpotlightCard } from "./ui";
 
@@ -14,8 +15,18 @@ function StabilityLine() {
   const d = pts
     .map((p, i) => `${i === 0 ? "M" : "L"} ${(i / (pts.length - 1)) * w} ${h - (p / max) * h}`)
     .join(" ");
+  const svgRef = useRef<SVGSVGElement>(null);
+  const inView = useInView(svgRef, { once: true });
+  const pathLength = useMotionValue(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const controls = animate(pathLength, 1, { duration: 1.6, ease: "easeOut" });
+    return () => controls.stop();
+  }, [inView, pathLength]);
+
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-14 w-full" aria-hidden>
+    <svg ref={svgRef} viewBox={`0 0 ${w} ${h}`} className="h-14 w-full" aria-hidden>
       <defs>
         <linearGradient id="stab" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" stopColor="#10B981" stopOpacity="0.35" />
@@ -28,10 +39,7 @@ function StabilityLine() {
         fill="none"
         stroke="#10B981"
         strokeWidth={1.5}
-        initial={{ pathLength: 0 }}
-        whileInView={{ pathLength: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1.6, ease: "easeOut" }}
+        style={{ pathLength }}
       />
     </svg>
   );
