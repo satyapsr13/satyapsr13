@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Compass,
   Film,
-  LayoutGrid,
   MapPin,
   Play,
   X,
@@ -398,7 +397,6 @@ function PostLightboxModal({
 export default function LifeOutsideCode() {
   const { openMissionDispatch } = usePortfolioOverlays();
   const [activeCategory, setActiveCategory] = useState<LifeCategory>("All");
-  const [viewMode, setViewMode] = useState<"grid" | "live">("grid");
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
   const openTripModal = (preselectedDestination?: string) => {
@@ -410,10 +408,10 @@ export default function LifeOutsideCode() {
     return INSTAGRAM_POSTS.filter((p) => p.category === activeCategory);
   }, [activeCategory]);
 
-  const liveEmbedPosts = useMemo(
-    () => filteredPosts.filter(isNativeEmbedPost),
-    [filteredPosts],
-  );
+  const liveEmbedPosts = useMemo(() => {
+    const matching = filteredPosts.filter(isNativeEmbedPost);
+    return matching.length > 0 ? matching : INSTAGRAM_POSTS.filter(isNativeEmbedPost);
+  }, [filteredPosts]);
 
   const selectedIndex = useMemo(
     () => (selectedPostId ? filteredPosts.findIndex((p) => p.id === selectedPostId) : -1),
@@ -512,91 +510,81 @@ export default function LifeOutsideCode() {
         {/* 3. Endurance & Strava Telemetry */}
         <StravaTelemetry />
 
-        {/* 4. Interactive Category Filter Pills + Grid / Live Reels Mode Switch */}
-        <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div
-            role="tablist"
-            aria-label="Filter life & travel posts"
-            className="flex flex-wrap items-center gap-2"
-          >
-            {LIFE_CATEGORIES.map((category) => {
-              const active = activeCategory === category;
-              const count =
-                category === "All"
-                  ? INSTAGRAM_POSTS.length
-                  : INSTAGRAM_POSTS.filter((p) => p.category === category).length;
+        {/* 4. Interactive Category Filter Pills */}
+        <div
+          role="tablist"
+          aria-label="Filter life & travel posts"
+          className="mb-8 flex flex-wrap items-center gap-2"
+        >
+          {LIFE_CATEGORIES.map((category) => {
+            const active = activeCategory === category;
+            const count =
+              category === "All"
+                ? INSTAGRAM_POSTS.length
+                : INSTAGRAM_POSTS.filter((p) => p.category === category).length;
 
-              return (
-                <button
-                  key={category}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => setActiveCategory(category)}
-                  className={`relative rounded-xl border px-3.5 py-2 font-mono text-xs transition-colors ${
-                    active
-                      ? "border-amber-500/40 text-amber-200"
-                      : "border-white/[0.08] bg-panel text-zinc-400 hover:border-white/20 hover:text-zinc-200"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="life-category-pill"
-                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                      className="absolute inset-0 rounded-xl bg-amber-500/15"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-2">
-                    <span>{category}</span>
-                    <span className={active ? "text-amber-300/80" : "text-zinc-600"}>{count}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Instagram display mode"
-            className="inline-flex self-start rounded-xl border border-white/[0.08] bg-panel p-1 lg:self-auto"
-          >
-            {(
-              [
-                { id: "grid", label: "Grid View", icon: LayoutGrid },
-                { id: "live", label: "Live Reels Mode", icon: Film },
-              ] as const
-            ).map((opt) => {
-              const active = viewMode === opt.id;
-              const Icon = opt.icon;
-              return (
-                <button
-                  key={opt.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => setViewMode(opt.id)}
-                  className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors ${
-                    active ? "text-amber-200" : "text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="life-view-mode"
-                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                      className="absolute inset-0 rounded-lg border border-amber-500/40 bg-amber-500/15"
-                    />
-                  )}
-                  <Icon className="relative z-10 h-3.5 w-3.5" />
-                  <span className="relative z-10">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
+            return (
+              <button
+                key={category}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => setActiveCategory(category)}
+                className={`relative rounded-xl border px-3.5 py-2 font-mono text-xs transition-colors ${
+                  active
+                    ? "border-amber-500/40 text-amber-200"
+                    : "border-white/[0.08] bg-panel text-zinc-400 hover:border-white/20 hover:text-zinc-200"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="life-category-pill"
+                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-amber-500/15"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-2">
+                  <span>{category}</span>
+                  <span className={active ? "text-amber-300/80" : "text-zinc-600"}>{count}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* 5. Telemetry-Style Bento Media Grid OR Live Instagram Embeds */}
-        {viewMode === "live" ? (
-          liveEmbedPosts.length > 0 ? (
+        {/* 5. Telemetry-Style Bento Media Grid */}
+        <motion.div layout className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {filteredPosts.map((post) => (
+              <BentoPostCard key={post.id} post={post} onSelect={(p) => setSelectedPostId(p.id)} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+
+        {/* 6. Live Instagram Reels & Posts (always visible directly below Grid View) */}
+        {liveEmbedPosts.length > 0 && (
+          <div className="mt-14 border-t border-white/[0.08] pt-10">
+            <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-400">
+                  <Film className="h-3.5 w-3.5" />
+                  <span>{`// LIVE_REELS_AND_POSTS`}</span>
+                </p>
+                <h3 className="mt-1.5 text-xl font-semibold text-white sm:text-2xl">
+                  Live from {LIFE_SECTION_META.instagramHandle}
+                </h3>
+              </div>
+              <a
+                href={LIFE_SECTION_META.instagramProfileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex items-center gap-1.5 self-start font-mono text-xs text-amber-300 transition hover:text-amber-200 sm:self-auto"
+              >
+                <span>Follow {LIFE_SECTION_META.instagramHandle}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            </div>
+
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {liveEmbedPosts.map((post) => (
                 <InstagramEmbedPlayer
@@ -607,42 +595,7 @@ export default function LifeOutsideCode() {
                 />
               ))}
             </div>
-          ) : (
-            <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-panel/80 p-8 text-center sm:flex-row sm:text-left">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-wider text-amber-300">
-                  No direct /reel/ or /p/ permalinks in &ldquo;{activeCategory}&rdquo; yet
-                </p>
-                <p className="mt-1 text-sm text-zinc-400">
-                  Switch back to Grid View or select &ldquo;All&rdquo; to watch featured live Reels.
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveCategory("All")}
-                  className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 font-mono text-xs text-amber-200"
-                >
-                  Show All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("grid")}
-                  className="rounded-xl border border-white/10 bg-obsidian px-3.5 py-2 font-mono text-xs text-zinc-300"
-                >
-                  Grid View
-                </button>
-              </div>
-            </div>
-          )
-        ) : (
-          <motion.div layout className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {filteredPosts.map((post) => (
-                <BentoPostCard key={post.id} post={post} onSelect={(p) => setSelectedPostId(p.id)} />
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          </div>
         )}
       </div>
 
