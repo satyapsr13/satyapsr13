@@ -211,34 +211,68 @@ export const OFFLINE_TELEMETRY: OfflineTelemetryItem[] = [
   },
 ];
 
+/**
+ * Extracts whether an Instagram permalink points to a concrete `/reel/<id>/` or `/p/<id>/` post.
+ */
+export function hasInstagramMediaId(url?: string): boolean {
+  if (!url) return false;
+  return /instagram\.com\/(?:reel|p)\/[A-Za-z0-9_-]+/i.test(url);
+}
+
+/**
+ * Strips tracking query parameters (like `?igsh=...`) and normalizes trailing slash.
+ */
+export function cleanInstagramPermalink(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const cleanPath = parsed.pathname.endsWith("/") ? parsed.pathname : `${parsed.pathname}/`;
+    return `${parsed.origin}${cleanPath}`;
+  } catch {
+    return url.split("?")[0];
+  }
+}
+
 export type InstagramPostItem = {
   id: string;
   title: string;
   caption: string;
   category: Exclude<LifeCategory, "All">;
+  handle?: string;
   location: string;
   date: string;
   mediaType: "photo" | "reel";
   mediaUrl: string;
   videoPreviewUrl?: string;
   instagramUrl: string;
+  /**
+   * Clean Instagram Reel or Post permalink (e.g. "https://www.instagram.com/reel/De4ahqEoDpo/").
+   * To add any new Reel or Post, copy the link from Instagram and paste it here —
+   * any `/reel/` or `/p/` URL automatically enables native embed playback in Live Reels Mode & the modal.
+   */
+  instagramPermalink: string;
+  embedMode?: "native-embed" | "custom-card";
   statsBadge: string;
   aspectRatio?: "square" | "portrait" | "landscape";
 };
 
+// To add a new Reel or Post: copy the clean link from Instagram (e.g. "https://www.instagram.com/reel/XYZ/")
+// and paste it into `instagramPermalink` below — no raw HTML blockquotes needed.
 export const INSTAGRAM_POSTS: InstagramPostItem[] = [
   {
-    id: "mtb-sambhajinagar-loop",
-    title: "Dawn 40KM+ Deccan Loop",
+    id: "life-these-days-reel",
+    title: "Life These Days — Endurance & Code",
     caption:
-      "Rolling out at 05:30 before the heat hits the plateau. Steady Zone-2 cadence, long gravel climbs, and zero traffic on the ridge roads.",
-    category: "Cycling",
-    location: "Chhatrapati Sambhajinagar",
-    date: "Nov 2026",
-    mediaType: "photo",
-    mediaUrl: withBasePath("/instagram/mtb-40km.svg"),
-    instagramUrl: "https://www.instagram.com/satyapsr13/",
-    statsBadge: "40KM+ MTB Ride",
+      "Balancing .NET distributed systems, early-morning mileage, and mountain trails outside the terminal.",
+    category: "Endurance & Running",
+    handle: "@satyapsr13",
+    location: "Remote India",
+    date: "2026",
+    mediaType: "reel",
+    mediaUrl: withBasePath("/instagram/run-10k.svg"),
+    instagramUrl: "https://www.instagram.com/reel/De4ahqEoDpo/",
+    instagramPermalink: "https://www.instagram.com/reel/De4ahqEoDpo/",
+    embedMode: "native-embed",
+    statsBadge: "Featured Reel",
     aspectRatio: "landscape",
   },
   {
@@ -247,40 +281,49 @@ export const INSTAGRAM_POSTS: InstagramPostItem[] = [
     caption:
       "Negative splits through the final 3 km as part of the half-marathon build. Keeping heart-rate drift flat even when the legs get heavy.",
     category: "Endurance & Running",
+    handle: "@satyapsr13",
     location: "Madhya Pradesh",
     date: "Oct 2026",
     mediaType: "photo",
     mediaUrl: withBasePath("/instagram/run-10k.svg"),
     instagramUrl: "https://www.instagram.com/satyapsr13/",
+    instagramPermalink: "https://www.instagram.com/satyapsr13/",
+    embedMode: "custom-card",
     statsBadge: "10K Run",
     aspectRatio: "square",
   },
   {
     id: "kashmir-alpine-ridge",
-    title: "High-Altitude Ridge Crossing",
+    title: "Trails & Moments — @satyapsr13",
     caption:
-      "Crisp alpine air above the treeline. Left the laptop behind for five days of steep switchbacks, cold streams, and unobstructed horizons.",
+      "Snapshots beyond the terminal — mountain ridges, quiet horizons, and stepping away from the IDE.",
     category: "Travel & Treks",
-    location: "Kashmir",
-    date: "Sep 2026",
-    mediaType: "reel",
+    handle: "@satyapsr13",
+    location: "India",
+    date: "2024",
+    mediaType: "photo",
     mediaUrl: withBasePath("/instagram/kashmir-ridge.svg"),
-    instagramUrl: "https://www.instagram.com/satyapsr13/",
-    statsBadge: "3,640m Alpine Trek",
+    instagramUrl: "https://www.instagram.com/p/DCduU1hPirV/",
+    instagramPermalink: "https://www.instagram.com/p/DCduU1hPirV/",
+    embedMode: "native-embed",
+    statsBadge: "Instagram Post",
     aspectRatio: "portrait",
   },
   {
     id: "sandhan-valley-gorge",
-    title: "Sandhan Valley Monsoon Descent",
+    title: "Field Log — @satyapsr13",
     caption:
-      "Boulders, cold waist-deep pools, and echoing canyon walls in the Western Ghats. Technical rappels down the Valley of Shadows.",
+      "Recent capture from the trail & travel archive — shared directly from @satyapsr13 on Instagram.",
     category: "Travel & Treks",
-    location: "Sandhan Valley",
-    date: "Aug 2026",
-    mediaType: "reel",
+    handle: "@satyapsr13",
+    location: "India",
+    date: "2025",
+    mediaType: "photo",
     mediaUrl: withBasePath("/instagram/sandhan-valley.svg"),
-    instagramUrl: "https://www.instagram.com/satyapsr13/",
-    statsBadge: "Monsoon Trek",
+    instagramUrl: "https://www.instagram.com/p/DRSNp45iCdZ/",
+    instagramPermalink: "https://www.instagram.com/p/DRSNp45iCdZ/",
+    embedMode: "native-embed",
+    statsBadge: "Instagram Post",
     aspectRatio: "portrait",
   },
   {
@@ -289,13 +332,33 @@ export const INSTAGRAM_POSTS: InstagramPostItem[] = [
     caption:
       "Strict pull-ups, dips, and mobility work before opening the IDE. Strength consistency compounds the exact same way clean architecture does.",
     category: "Endurance & Running",
+    handle: "@satyapsr13",
     location: "Chhatrapati Sambhajinagar",
     date: "Aug 2026",
     mediaType: "photo",
     mediaUrl: withBasePath("/instagram/calisthenics.svg"),
     instagramUrl: "https://www.instagram.com/satyapsr13/",
+    instagramPermalink: "https://www.instagram.com/satyapsr13/",
+    embedMode: "custom-card",
     statsBadge: "Daily Strength",
     aspectRatio: "square",
+  },
+  {
+    id: "mtb-sambhajinagar-loop",
+    title: "Dawn 40KM+ Deccan Loop",
+    caption:
+      "Rolling out at 05:30 before the heat hits the plateau. Steady Zone-2 cadence, long gravel climbs, and zero traffic on the ridge roads.",
+    category: "Cycling",
+    handle: "@satyapsr13",
+    location: "Chhatrapati Sambhajinagar",
+    date: "Nov 2026",
+    mediaType: "photo",
+    mediaUrl: withBasePath("/instagram/mtb-40km.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    instagramPermalink: "https://www.instagram.com/satyapsr13/",
+    embedMode: "custom-card",
+    statsBadge: "40KM+ MTB Ride",
+    aspectRatio: "landscape",
   },
   {
     id: "satpura-trail-climb",
@@ -303,27 +366,16 @@ export const INSTAGRAM_POSTS: InstagramPostItem[] = [
     caption:
       "Red soil, dense mist, and endless switchbacks across central India highlands. Best way to clear mental cache after a release sprint.",
     category: "Travel & Treks",
+    handle: "@satyapsr13",
     location: "Madhya Pradesh",
     date: "Jul 2026",
     mediaType: "photo",
     mediaUrl: withBasePath("/instagram/mp-highlands.svg"),
     instagramUrl: "https://www.instagram.com/satyapsr13/",
+    instagramPermalink: "https://www.instagram.com/satyapsr13/",
+    embedMode: "custom-card",
     statsBadge: "Highland Trail",
     aspectRatio: "square",
-  },
-  {
-    id: "remote-engineering-desk",
-    title: "Remote Engineering Workstation",
-    caption:
-      "Minimal obsidian setup — Neovim & .NET diagnostics on the left, RabbitMQ queues and production logs on the right, pour-over on standby.",
-    category: "Remote Desk",
-    location: "Remote India",
-    date: "Jul 2026",
-    mediaType: "photo",
-    mediaUrl: withBasePath("/instagram/remote-desk.svg"),
-    instagramUrl: "https://www.instagram.com/satyapsr13/",
-    statsBadge: "Remote Setup",
-    aspectRatio: "landscape",
   },
   {
     id: "night-tempo-session",
@@ -331,15 +383,42 @@ export const INSTAGRAM_POSTS: InstagramPostItem[] = [
     caption:
       "15 km progressive endurance session under stadium lights — dialing in cadence and pacing discipline for race morning.",
     category: "Endurance & Running",
+    handle: "@satyapsr13",
     location: "Chhatrapati Sambhajinagar",
     date: "Nov 2026",
     mediaType: "reel",
     mediaUrl: withBasePath("/instagram/night-tempo.svg"),
     instagramUrl: "https://www.instagram.com/satyapsr13/",
+    instagramPermalink: "https://www.instagram.com/satyapsr13/",
+    embedMode: "custom-card",
     statsBadge: "15K Tempo Reel",
     aspectRatio: "portrait",
   },
+  {
+    id: "remote-engineering-desk",
+    title: "Remote Engineering Workstation",
+    caption:
+      "Minimal obsidian setup — Neovim & .NET diagnostics on the left, RabbitMQ queues and production logs on the right, pour-over on standby.",
+    category: "Remote Desk",
+    handle: "@satyapsr13",
+    location: "Remote India",
+    date: "Jul 2026",
+    mediaType: "photo",
+    mediaUrl: withBasePath("/instagram/remote-desk.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    instagramPermalink: "https://www.instagram.com/satyapsr13/",
+    embedMode: "custom-card",
+    statsBadge: "Remote Setup",
+    aspectRatio: "landscape",
+  },
 ];
+
+export const lifeOutsideCodeData = {
+  meta: LIFE_SECTION_META,
+  telemetry: OFFLINE_TELEMETRY,
+  categories: LIFE_CATEGORIES,
+  posts: INSTAGRAM_POSTS,
+};
 
 // ─── Entity SEO, Case Studies & Recruiter Pitch ──────────────────────────────
 
