@@ -19,7 +19,7 @@ export const profile = {
   subRole: "with full-stack Flutter ownership",
   location: "India",
   email: "satyapsr13@gmail.com",
-  resume: `${basePath}/Satya_Prakash_Resume.pdf`,
+  resume: withBasePath("/resume.pdf"),
   summary:
     "3+ years shipping production .NET Core microservices, asynchronous message-driven architectures and high-throughput systems — and owning the Flutter clients that sit on top of them.",
   links: {
@@ -340,3 +340,142 @@ export const INSTAGRAM_POSTS: InstagramPostItem[] = [
     aspectRatio: "portrait",
   },
 ];
+
+// ─── Entity SEO, Case Studies & Recruiter Pitch ──────────────────────────────
+
+export const seoConfig = {
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://satyapsr13.github.io/satyapsr13",
+  fullName: "Satya Prakash",
+  alternateNames: ["satyapsr13", "@satyapsr13", "Satya Prakash Singh Rathour"],
+  handle: "satyapsr13",
+  jobTitle: "Software Development Engineer (Backend & Distributed Systems)",
+  description:
+    "Satya Prakash (satyapsr13) — Software Development Engineer specializing in .NET Core microservices, Meilisearch pipelines (80% latency drop), Redis RedLock concurrency control, RabbitMQ dead-letter queues, and 99.9% crash-free Flutter apps serving 45K+ users.",
+  keywords: [
+    "Satya Prakash",
+    "satyapsr13",
+    "Satya Prakash Singh Rathour",
+    "satyapsr13 developer",
+    "satyapsr13 instagram",
+    "Backend Engineer",
+    "Distributed Systems Engineer",
+    ".NET Core",
+    "Meilisearch",
+    "Redis RedLock",
+    "RabbitMQ",
+    "Flutter",
+    "Rishteyy",
+  ],
+  socialProfiles: {
+    github: "https://github.com/satyapsr13",
+    linkedin: "https://www.linkedin.com/in/satyapsr13",
+    leetcode: "https://leetcode.com/u/satyapsr13",
+    instagram: "https://www.instagram.com/satyapsr13/",
+    googlePlay: "https://play.google.com/store/search?q=Rishteyy&c=apps",
+  },
+  ogBadges: ["80% Latency Drop", "45K+ Users", "99.9% Crash-Free"],
+} as const;
+
+export type CaseStudyId = "meilisearch-catalog" | "yuspin-redlock" | "rishteyy-scale";
+
+export type CaseStudy = {
+  id: CaseStudyId;
+  badge: string;
+  title: string;
+  subtitle: string;
+  problem: string;
+  architectureDecisions: string[];
+  tradeoffs: string[];
+  impactMetrics: { value: string; label: string }[];
+  stack: string[];
+};
+
+export const caseStudies: Record<CaseStudyId, CaseStudy> = {
+  "meilisearch-catalog": {
+    id: "meilisearch-catalog",
+    badge: "CASE_STUDY // PIPELINE_A",
+    title: "Meilisearch Catalog Pipeline",
+    subtitle: "Decoupling catalog reads from transactional DB scans in Yufin's .NET microservices",
+    problem:
+      "Merchant and customer catalog searches were hitting the operational database directly with wildcard/text filters. Under concurrent order volume, full scans collided with writes and pushed p95 search latency to 8–10 seconds.",
+    architectureDecisions: [
+      "Introduced Meilisearch as a dedicated read-optimized inverted index side-by-side with the .NET Core order service on Azure Kubernetes Service (AKS).",
+      "Kept the primary database strictly as the write source of truth and built an automated background change-sync pipeline to project catalog mutations into Meilisearch.",
+      "Enabled typo tolerance, prefix matching, and custom ranking rules at the index layer so client apps stayed fast on low-bandwidth mobile connections.",
+    ],
+    tradeoffs: [
+      "Accepted sub-second eventual consistency between catalog writes and search visibility in exchange for isolating read spikes from transactional locks.",
+      "Added index schema versioning and idempotent upsert workers so full re-indexes can run zero-downtime during pod rollouts.",
+    ],
+    impactMetrics: [
+      { value: "80%", label: "latency reduction" },
+      { value: "8–10s → 1–2s", label: "search response" },
+      { value: "0", label: "read lock contention" },
+    ],
+    stack: [".NET Core", "Meilisearch", "AKS", "Sync Pipeline", "MongoDB"],
+  },
+  "yuspin-redlock": {
+    id: "yuspin-redlock",
+    badge: "CASE_STUDY // PIPELINE_B",
+    title: "YuSpin & Redis RedLock Engine",
+    subtitle: "Zero-race-condition reward ledger with distributed locks and RabbitMQ DLX retries",
+    problem:
+      "During promotional bursts (1,000–4,000 DAU, 10k+ concurrent spin/claim calls), parallel requests targeting the same wallet read stale balances before committing, risking double-spends and dropped downstream notifications.",
+    architectureDecisions: [
+      "Guarded every wallet mutation in the .NET reward service with a per-user Redis RedLock quorum lock and bounded TTL before executing atomic MongoDB ledger updates.",
+      "Decoupled payouts, analytics, and notifications onto RabbitMQ exchanges so HTTP handlers return immediately once the ledger transaction commits.",
+      "Configured Dead Letter Exchanges (DLX) with exponential retry backoff so transient consumer failures never drop a reward event.",
+    ],
+    tradeoffs: [
+      "Lock acquisition adds ~4–8ms per contended wallet write, trading negligible latency for strict single-writer serialization on hot accounts.",
+      "Enforced idempotency keys in downstream workers so DLX redeliveries remain safe even under duplicate delivery.",
+    ],
+    impactMetrics: [
+      { value: "0", label: "double-spend races" },
+      { value: "12K+ PHP", label: "monthly rewards" },
+      { value: "0", label: "lost spike messages" },
+    ],
+    stack: [".NET Core", "Redis RedLock", "MongoDB", "RabbitMQ", "DLX"],
+  },
+  "rishteyy-scale": {
+    id: "rishteyy-scale",
+    badge: "CASE_STUDY // CLIENT_SCALE",
+    title: "Rishteyy (45K+ Users)",
+    subtitle: "Offline-first Flutter architecture & media pipeline in the top 1% Play Store stability tier",
+    problem:
+      "Users across variable 3G/4G networks frequently shared high-volume media and profile updates, causing UI jank, stale local caches, and ANR spikes in earlier client builds.",
+    architectureDecisions: [
+      "Structured the Flutter client with Clean Architecture and BLoC state isolation so UI frames never block on network I/O.",
+      "Built an optimistic offline-first persistence layer with deterministic conflict reconciliation on reconnect.",
+      "Offloaded image compression and CDN preparation into a sub-second media pipeline, cutting payload sizes on low-bandwidth links.",
+    ],
+    tradeoffs: [
+      "Maintained explicit local schema migrations and sync queues on-device, increasing client test surface in exchange for instant perceived loads.",
+      "Throttled background media retries based on connectivity state to preserve battery and eliminate ANRs.",
+    ],
+    impactMetrics: [
+      { value: "45K+", label: "production users" },
+      { value: "0.007%", label: "crash / ANR rate" },
+      { value: "500K+", label: "assets shared" },
+    ],
+    stack: ["Flutter", "BLoC", "Clean Architecture", "Offline Sync", "Media Pipeline"],
+  },
+};
+
+export const recruiterPitch = {
+  title: "Recruiter Summary",
+  summary:
+    "Satya Prakash (satyapsr13) — Backend & Distributed Systems Engineer (.NET Core, Go, Meilisearch, Redis RedLock, RabbitMQ, MongoDB, AKS) with 3+ years shipping production systems + 99.9% crash-free Flutter clients.",
+  highlights: [
+    "Cut catalog search latency 80% (8–10s → 1–2s) via Meilisearch + AKS sync pipelines",
+    "Zero double-spends across 10k+ concurrent txns using Redis RedLock + RabbitMQ DLX",
+    "Owned Flutter architecture for 3 apps (10K+ MAU, 99.9% crash-free; Rishteyy 45K+ users)",
+    "520+ LeetCode problems solved (310+ Medium, 60+ Hard)",
+  ],
+  text: [
+    "Satya Prakash (satyapsr13) — Backend & Distributed Systems Engineer (3+ yrs, .NET Core / Go / Flutter)",
+    "• Impact: -80% search latency (Meilisearch on AKS), zero double-spends on 10k+ concurrent txns (Redis RedLock + RabbitMQ DLX), 99.9% crash-free Flutter apps (45K+ users).",
+    "• Stack: C# / .NET Core, Java, Go, TypeScript, Dart/Flutter, MongoDB, PostgreSQL, Redis, RabbitMQ, Docker, Kubernetes (AKS).",
+    `• Contact: satyapsr13@gmail.com | GitHub: ${seoConfig.socialProfiles.github} | LinkedIn: ${seoConfig.socialProfiles.linkedin} | Resume: ${seoConfig.siteUrl}/resume.pdf`,
+  ].join("\n"),
+};

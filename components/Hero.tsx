@@ -1,10 +1,11 @@
 "use client";
 
 import { motion, type Variants } from "framer-motion";
-import { ArrowDownRight, FileText } from "lucide-react";
+import { ArrowDownRight, Check, Copy, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { heroMetrics, profile, telemetry } from "@/lib/data";
 import PacketMesh from "./PacketMesh";
+import { usePortfolioOverlays } from "./PortfolioProvider";
 import { CountUp, LiveDot } from "./ui";
 
 const container: Variants = {
@@ -86,6 +87,8 @@ export function TelemetryBadge() {
 }
 
 export default function Hero() {
+  const { openResume, copyRecruiterPitch, copiedPitch } = usePortfolioOverlays();
+
   return (
     <section id="top" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-24">
       {/* grid + packet mesh share the same origin so packets ride the lines */}
@@ -129,15 +132,22 @@ export default function Hero() {
             Explore the architectures
             <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
           </a>
-          <a
-            href={profile.resume}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
+            onClick={openResume}
             className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-5 py-3 text-sm font-medium text-zinc-200 transition hover:border-white/25 hover:bg-white/[0.05]"
           >
             <FileText className="h-4 w-4" />
             Résumé.pdf
-          </a>
+          </button>
+          <button
+            type="button"
+            onClick={() => void copyRecruiterPitch()}
+            className="inline-flex items-center gap-2 rounded-lg border border-uptime/30 bg-uptime/10 px-4 py-3 font-mono text-xs text-uptime transition hover:border-uptime/60"
+          >
+            {copiedPitch ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copiedPitch ? "Pitch Copied" : "Copy Recruiter Pitch"}
+          </button>
         </motion.div>
 
         <motion.dl

@@ -97,7 +97,7 @@ function PostMedia({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={post.mediaUrl}
-      alt={`${post.title} — ${post.location}`}
+      alt={`${post.title} — ${post.location} (${LIFE_SECTION_META.instagramHandle})`}
       loading="lazy"
       onError={() => setFailed(true)}
       className={className}

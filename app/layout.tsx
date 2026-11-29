@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import JsonLd from "@/components/JsonLd";
+import { seoConfig } from "@/src/data/data";
 import "./globals.css";
 
 const sans = Plus_Jakarta_Sans({
@@ -16,25 +18,38 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Satya Prakash — Backend & Distributed Systems Engineer",
-  description:
-    "Satya Prakash (satyapsr13) builds .NET Core microservices, message-driven pipelines and high-throughput systems — 80% search latency reduction, zero-race-condition reward engines, 99.9% crash-free Flutter clients.",
-  keywords: [
-    "Satya Prakash",
-    "satyapsr13",
-    "Backend Engineer",
-    "Distributed Systems",
-    ".NET Core",
-    "Meilisearch",
-    "RabbitMQ",
-    "Redis RedLock",
-    "Flutter",
-  ],
-  authors: [{ name: "Satya Prakash" }],
+  metadataBase: new URL(new URL(seoConfig.siteUrl).origin),
+  alternates: {
+    canonical: seoConfig.siteUrl,
+  },
+  title: {
+    default: `${seoConfig.fullName} (${seoConfig.handle}) — Backend & Distributed Systems Engineer`,
+    template: `%s | ${seoConfig.fullName} (${seoConfig.handle})`,
+  },
+  description: seoConfig.description,
+  keywords: [...seoConfig.keywords],
+  authors: [{ name: seoConfig.fullName, url: seoConfig.siteUrl }],
+  creator: seoConfig.fullName,
   openGraph: {
-    title: "Satya Prakash — Backend & Distributed Systems",
-    description: "Systems telemetry, not adjectives. Interactive architecture explorer inside.",
+    title: `${seoConfig.fullName} (@${seoConfig.handle}) — Backend & Distributed Systems`,
+    description: seoConfig.description,
+    url: seoConfig.siteUrl,
+    siteName: `${seoConfig.fullName} (${seoConfig.handle})`,
     type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${seoConfig.fullName} (@${seoConfig.handle}) — Backend & Distributed Systems`,
+    description: seoConfig.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
   },
 };
 
@@ -45,7 +60,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <JsonLd />
+        {children}
+      </body>
     </html>
   );
 }

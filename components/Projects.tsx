@@ -1,9 +1,10 @@
 "use client";
 
 import { animate, motion, useInView, useMotionValue } from "framer-motion";
-import { ArrowUpRight, ShieldCheck, Smartphone, Star } from "lucide-react";
+import { ArrowUpRight, BookOpen, ShieldCheck, Smartphone, Star } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { profile, rishteyy } from "@/lib/data";
+import { usePortfolioOverlays } from "./PortfolioProvider";
 import { SectionHeading, SpotlightCard } from "./ui";
 
 /** Tiny SVG "stability" sparkline — crash rate pinned near zero. */
@@ -46,6 +47,8 @@ function StabilityLine() {
 }
 
 export default function Projects() {
+  const { openCaseStudy } = usePortfolioOverlays();
+
   return (
     <section id="projects" className="relative scroll-mt-24 py-28">
       <div className="mx-auto max-w-6xl px-6">
@@ -103,15 +106,25 @@ export default function Projects() {
                     </span>
                   ))}
                 </div>
-                <a
-                  href={profile.links.rishteyy}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group inline-flex items-center gap-1 font-mono text-xs text-signal"
-                >
-                  view on play store
-                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => openCaseStudy("rishteyy-scale")}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-signal/30 bg-signal/10 px-3 py-1.5 font-mono text-xs text-signal transition hover:border-signal/60 hover:bg-signal/15"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Case Study
+                  </button>
+                  <a
+                    href={profile.links.rishteyy}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group inline-flex items-center gap-1 font-mono text-xs text-signal"
+                  >
+                    view on play store
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </a>
+                </div>
               </div>
             </SpotlightCard>
           </motion.div>
@@ -125,14 +138,23 @@ export default function Projects() {
             transition={{ type: "spring", stiffness: 70, damping: 18, delay: 0.08 }}
           >
             <SpotlightCard className="flex h-full flex-col p-6 sm:p-8" color="16,185,129">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-uptime/10 text-uptime">
-                  <Smartphone className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="font-semibold text-white">Flutter Architecture</p>
-                  <p className="font-mono text-[11px] text-zinc-500">Yufin Merchant + 2 more</p>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-uptime/10 text-uptime">
+                    <Smartphone className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="font-semibold text-white">Flutter Architecture</p>
+                    <p className="font-mono text-[11px] text-zinc-500">Yufin Merchant + 2 more</p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => openCaseStudy("rishteyy-scale")}
+                  className="rounded-lg border border-uptime/30 bg-uptime/10 px-2.5 py-1 font-mono text-[11px] text-uptime transition hover:border-uptime/60"
+                >
+                  deep dive ↗
+                </button>
               </div>
 
               <div className="mt-8">

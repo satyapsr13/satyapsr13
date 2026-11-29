@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  BookOpen,
   Check,
   Compass,
   Copy,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LIFE_SECTION_META, profile } from "@/src/data/data";
+import { usePortfolioOverlays } from "./PortfolioProvider";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "./ui";
 
 type PaletteCommand = {
@@ -38,6 +40,7 @@ export default function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { openCaseStudy, openResume, copyRecruiterPitch, copiedPitch } = usePortfolioOverlays();
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -167,13 +170,68 @@ export default function CommandPalette({
         run: () => void copyEmail(),
       },
       {
-        id: "act-resume",
-        label: "Open Résumé (PDF)",
+        id: "act-copy-pitch",
+        label: copiedPitch ? "Copied recruiter pitch" : "Copy Recruiter Pitch",
         group: "Actions",
-        keywords: "resume cv pdf",
-        hint: "pdf",
+        keywords: "recruiter summary pitch copy tl;dr",
+        hint: "clipboard",
+        icon: copiedPitch ? (
+          <Check className="h-4 w-4 text-uptime" />
+        ) : (
+          <Copy className="h-4 w-4 text-uptime" />
+        ),
+        run: () => {
+          onOpenChange(false);
+          void copyRecruiterPitch();
+        },
+      },
+      {
+        id: "act-resume",
+        label: "Open Résumé Modal (PDF)",
+        group: "Actions",
+        keywords: "resume cv pdf preview download",
+        hint: "modal",
         icon: <FileText className="h-4 w-4 text-zinc-400" />,
-        run: () => openExternal(profile.resume),
+        run: () => {
+          onOpenChange(false);
+          openResume();
+        },
+      },
+      {
+        id: "cs-meili",
+        label: "Case Study: Meilisearch Catalog Pipeline",
+        group: "Actions",
+        keywords: "case study meilisearch search latency",
+        hint: "drawer",
+        icon: <BookOpen className="h-4 w-4 text-signal" />,
+        run: () => {
+          onOpenChange(false);
+          openCaseStudy("meilisearch-catalog");
+        },
+      },
+      {
+        id: "cs-redlock",
+        label: "Case Study: YuSpin & Redis RedLock",
+        group: "Actions",
+        keywords: "case study yuspin redlock rabbitmq dlx",
+        hint: "drawer",
+        icon: <BookOpen className="h-4 w-4 text-signal" />,
+        run: () => {
+          onOpenChange(false);
+          openCaseStudy("yuspin-redlock");
+        },
+      },
+      {
+        id: "cs-rishteyy",
+        label: "Case Study: Rishteyy (45K+ Users)",
+        group: "Actions",
+        keywords: "case study rishteyy flutter mobile",
+        hint: "drawer",
+        icon: <BookOpen className="h-4 w-4 text-signal" />,
+        run: () => {
+          onOpenChange(false);
+          openCaseStudy("rishteyy-scale");
+        },
       },
       {
         id: "soc-instagram",

@@ -1,13 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, Copy, FileText, Mail } from "lucide-react";
+import { Check, Compass, Copy, FileText, Mail } from "lucide-react";
 import { useState } from "react";
-import { profile } from "@/lib/data";
+import { LIFE_SECTION_META, profile } from "@/src/data/data";
+import { usePortfolioOverlays } from "./PortfolioProvider";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon, LiveDot } from "./ui";
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
+  const { openResume, copyRecruiterPitch, copiedPitch } = usePortfolioOverlays();
 
   const copy = async () => {
     try {
@@ -23,7 +25,7 @@ export default function Contact() {
     { href: profile.links.github, label: "GitHub", icon: <GithubIcon /> },
     { href: profile.links.linkedin, label: "LinkedIn", icon: <LinkedinIcon /> },
     { href: profile.links.leetcode, label: "LeetCode", icon: <LeetcodeIcon /> },
-    { href: profile.resume, label: "Résumé", icon: <FileText className="h-4 w-4" /> },
+    { href: LIFE_SECTION_META.instagramProfileUrl, label: "Instagram", icon: <Compass className="h-4 w-4 text-amber-400" /> },
   ];
 
   return (
@@ -66,6 +68,14 @@ export default function Contact() {
             {copied ? <Check className="h-4 w-4 text-uptime" /> : <Copy className="h-4 w-4" />}
             {copied ? "copied" : "copy email"}
           </button>
+          <button
+            type="button"
+            onClick={() => void copyRecruiterPitch()}
+            className="inline-flex items-center gap-2 rounded-lg border border-uptime/30 bg-uptime/10 px-4 py-3 font-mono text-xs text-uptime transition hover:border-uptime/60"
+          >
+            {copiedPitch ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copiedPitch ? "pitch copied" : "Copy Recruiter Pitch"}
+          </button>
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
@@ -81,6 +91,14 @@ export default function Contact() {
               {l.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={openResume}
+            className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-panel px-4 py-2 text-sm text-zinc-300 transition hover:border-signal/40 hover:text-white"
+          >
+            <FileText className="h-4 w-4" />
+            Résumé
+          </button>
         </div>
       </motion.div>
     </section>
