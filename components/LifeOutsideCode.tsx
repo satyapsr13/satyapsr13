@@ -22,6 +22,7 @@ import {
   type LifeCategory,
   type OfflineTelemetryStatus,
 } from "@/src/data/data";
+import ExpeditionChronicle from "./ExpeditionChronicle";
 import InstagramEmbedPlayer from "./InstagramEmbedPlayer";
 import { usePortfolioOverlays } from "./PortfolioProvider";
 import StravaTelemetry from "./StravaTelemetry";
@@ -507,7 +508,10 @@ export default function LifeOutsideCode() {
         {/* 2. Interactive 3D Expedition Globe + Flight Log */}
         <TravelGlobe onOpenTripModal={openTripModal} />
 
-        {/* 3. Endurance & Strava Telemetry */}
+        {/* 3. 2024 -> 2026 Expedition Chronicle Timeline */}
+        <ExpeditionChronicle />
+
+        {/* 4. Endurance & Strava Telemetry */}
         <StravaTelemetry />
 
         {/* 4. Interactive Category Filter Pills */}

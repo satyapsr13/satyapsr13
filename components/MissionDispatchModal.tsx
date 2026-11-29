@@ -69,11 +69,13 @@ export default function MissionDispatchModal({
   onClose,
   initialMode = "trip",
   initialDestination,
+  initialMessage,
 }: {
   open: boolean;
   onClose: () => void;
   initialMode?: MissionModeId;
   initialDestination?: string;
+  initialMessage?: string;
 }) {
   const { phoneNumber, title, subtitle, modes } = missionDispatchData;
   const [modeId, setModeId] = useState<MissionModeId>(initialMode);
@@ -86,6 +88,7 @@ export default function MissionDispatchModal({
   const [customNote, setCustomNote] = useState<string>(initialDestination || "");
   const [visitorName, setVisitorName] = useState<string>("");
   const [visitorCity, setVisitorCity] = useState<string>("");
+  const [useCustomInitialMsg, setUseCustomInitialMsg] = useState<boolean>(false);
 
   useEffect(() => {
     if (open) {
@@ -93,14 +96,16 @@ export default function MissionDispatchModal({
       const mode = modes.find((m) => m.id === initialMode) ?? modes[0];
       setSelectedPreset(mode.presets[0] ?? "");
       setCustomNote(initialDestination || "");
+      setUseCustomInitialMsg(Boolean(initialMessage) && !initialDestination);
     }
-  }, [open, initialMode, initialDestination, modes]);
+  }, [open, initialMode, initialDestination, initialMessage, modes]);
 
   const handleModeSwitch = (nextId: MissionModeId) => {
     setModeId(nextId);
     const next = modes.find((m) => m.id === nextId) ?? modes[0];
     setSelectedPreset(next.presets[0] ?? "");
     setCustomNote("");
+    setUseCustomInitialMsg(false);
   };
 
   useEffect(() => {
@@ -116,9 +121,12 @@ export default function MissionDispatchModal({
 
   const previewMessage = useMemo(() => {
     const notePart = customNote.trim() || "flexible timing & route";
-    const base = activeMode.messageTemplate
-      .replace("{preset}", selectedPreset)
-      .replace("{customNote}", notePart);
+    const base =
+      useCustomInitialMsg && initialMessage && modeId === "trip" && !customNote.trim()
+        ? `${initialMessage} (${selectedPreset})`
+        : activeMode.messageTemplate
+            .replace("{preset}", selectedPreset)
+            .replace("{customNote}", notePart);
 
     const senderParts = [
       visitorName.trim() ? `Name: ${visitorName.trim()}` : null,
@@ -126,7 +134,16 @@ export default function MissionDispatchModal({
     ].filter(Boolean);
 
     return senderParts.length > 0 ? `${base}\n\n— ${senderParts.join(" · ")}` : base;
-  }, [activeMode.messageTemplate, selectedPreset, customNote, visitorName, visitorCity]);
+  }, [
+    useCustomInitialMsg,
+    initialMessage,
+    modeId,
+    activeMode.messageTemplate,
+    selectedPreset,
+    customNote,
+    visitorName,
+    visitorCity,
+  ]);
 
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(previewMessage)}`;
 

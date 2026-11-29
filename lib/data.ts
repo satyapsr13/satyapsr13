@@ -1070,3 +1070,164 @@ export const missionDispatchData: MissionDispatchData = {
     },
   ],
 };
+
+// ─── Expedition Chronicle (2024 → 2026 Timeline) ─────────────────────────────
+
+/**
+ * Single chronological milestone rendered in `ExpeditionChronicle.tsx`.
+ * Edit or append entries here to update the timeline without touching JSX.
+ */
+export type ExpeditionMilestone = {
+  id: string;
+  year: string;
+  dateLabel: string;
+  title: string;
+  location: string;
+  region: string;
+  lat: number;
+  lng: number;
+  category: TravelPinCategory;
+  elevationOrBadge: string;
+  highlight: string;
+  thumbnailSrc: string;
+  instagramUrl: string;
+  presetSuggestion: string;
+};
+
+export type NextTripCtaConfig = {
+  bannerBadge: string;
+  bannerTitle: string;
+  bannerSubtitle: string;
+  primaryButtonLabel: string;
+  cardButtonLabel: string;
+  defaultWhatsAppMessage: string;
+};
+
+export type ExpeditionChronicleData = {
+  badge: string;
+  title: string;
+  subtitle: string;
+  nextTripCta: NextTripCtaConfig;
+  milestones: ExpeditionMilestone[];
+};
+
+export const expeditionChronicleData: ExpeditionChronicleData = {
+  badge: "// EXPEDITION_CHRONICLE",
+  title: "2024 → 2026 Trail & Expedition Log",
+  subtitle:
+    "Select or scroll through milestones along the spine to lock the active waypoint HUD — or pitch the next route together.",
+  nextTripCta: {
+    bannerBadge: "OPEN_FOR_EXPEDITIONS // 2026–2027",
+    bannerTitle: "Got a trail, mountain pass, or endurance route in mind?",
+    bannerSubtitle:
+      "Whether it's a Himalayan summit, Sahyadri monsoon trek, or a 50K+ MTB weekend ride—let's sync up and plan the next expedition.",
+    primaryButtonLabel: "Let's Plan Together for Next Trip ↗",
+    cardButtonLabel: "Plan Similar Trip",
+    defaultWhatsAppMessage:
+      "Hey Satya! Just checked out your Expedition Chronicle on your portfolio. Let's plan our next trip together!",
+  },
+  milestones: [
+    {
+      id: "chron-bhopal-2024",
+      year: "2024",
+      dateLabel: "2024 · Q1",
+      title: "Kerwa Dam & Narmada Belt",
+      location: "Bhopal & Omkareshwar",
+      region: "Madhya Pradesh",
+      lat: 23.167,
+      lng: 77.3742,
+      category: "Home Base & Local",
+      elevationOrBadge: "College Roots",
+      highlight:
+        "Early dawn lakeside rides around Kerwa Dam and heritage river-bank loops along the Narmada.",
+      thumbnailSrc: withBasePath("/media/lakeside-bhopal.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+      presetSuggestion: "Weekend Road Trip",
+    },
+    {
+      id: "chron-uttarakhand-2024",
+      year: "2024",
+      dateLabel: "2024 · Q3",
+      title: "Nainital Ridge & Agra Dawn",
+      location: "Nainital & Agra",
+      region: "Uttarakhand · UP",
+      lat: 29.3919,
+      lng: 79.4542,
+      category: "Mountains & Treks",
+      elevationOrBadge: "2,084m Lakes",
+      highlight:
+        "Mist-covered Kumaon lake climbs paired with early-morning architectural walks in Agra.",
+      thumbnailSrc: withBasePath("/media/himachal-pass.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+      presetSuggestion: "Backpacking",
+    },
+    {
+      id: "chron-west-2025",
+      year: "2025",
+      dateLabel: "2025 · Q1",
+      title: "Jaipur to Dwarka Coast",
+      location: "Jaipur · Vadodara · Dwarka",
+      region: "Rajasthan & Gujarat",
+      lat: 22.2442,
+      lng: 68.9685,
+      category: "Heritage & Cities",
+      elevationOrBadge: "+8 stories",
+      highlight:
+        "Cross-western corridor from Jaipur's water palaces to the Arabian Sea edge at Dwarka-Nagari.",
+      thumbnailSrc: withBasePath("/media/coastal-dwarka.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+      presetSuggestion: "Weekend Road Trip",
+    },
+    {
+      id: "chron-himachal-2025",
+      year: "2025",
+      dateLabel: "2025 · Q4",
+      title: "Dalhousie, Manali & Rohtang Pass",
+      location: "Manali & Dalhousie",
+      region: "Himachal Pradesh",
+      lat: 32.2432,
+      lng: 77.1892,
+      category: "Mountains & Treks",
+      elevationOrBadge: "3,978m Pass",
+      highlight:
+        "High-altitude Himalayan passes, pine ridges in Dalhousie, and touching the sky above Manali.",
+      thumbnailSrc: withBasePath("/media/himachal-pass.svg"),
+      instagramUrl: "https://www.instagram.com/p/DCduU1hPirV/",
+      presetSuggestion: "Himalayan Trek",
+    },
+    {
+      id: "chron-kashmir-2026",
+      year: "2026",
+      dateLabel: "2026 · Q1",
+      title: "Kashmir Alpine Trails",
+      location: "Gulmarg & Pahalgam",
+      region: "Jammu & Kashmir",
+      lat: 34.0484,
+      lng: 74.3805,
+      category: "Mountains & Treks",
+      elevationOrBadge: "3,640m Ridge",
+      highlight:
+        "Snow-lined valleys, pine switchbacks, and multi-day alpine climbs far above cell coverage.",
+      thumbnailSrc: withBasePath("/instagram/kashmir-ridge.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+      presetSuggestion: "Himalayan Trek",
+    },
+    {
+      id: "chron-sahyadri-2026",
+      year: "2026",
+      dateLabel: "2026 · Monsoon",
+      title: "Harishchandragad & Konkan Kada",
+      location: "Harishchandragad",
+      region: "Sahyadri, Maharashtra",
+      lat: 19.3863,
+      lng: 73.7782,
+      category: "Mountains & Treks",
+      elevationOrBadge: "+8 stories",
+      highlight:
+        "Monsoon cliff treks over Konkan Kada and boulder rappels down Sandhan Valley.",
+      thumbnailSrc: withBasePath("/media/sahyadri-konkan.svg"),
+      instagramUrl: "https://www.instagram.com/p/DRSNp45iCdZ/",
+      presetSuggestion: "Monsoon Trail",
+    },
+  ],
+};

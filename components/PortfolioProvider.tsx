@@ -11,7 +11,11 @@ import ResumeModal from "./ResumeModal";
 type PortfolioOverlaysContextValue = {
   openCaseStudy: (id: CaseStudyId) => void;
   openResume: () => void;
-  openMissionDispatch: (mode?: MissionModeId, preselectedDestination?: string) => void;
+  openMissionDispatch: (
+    mode?: MissionModeId,
+    preselectedDestination?: string,
+    customInitialMessage?: string,
+  ) => void;
   copyRecruiterPitch: () => Promise<void>;
   copiedPitch: boolean;
 };
@@ -32,6 +36,7 @@ export default function PortfolioProvider({ children }: { children: ReactNode })
   const [missionOpen, setMissionOpen] = useState(false);
   const [missionMode, setMissionMode] = useState<MissionModeId>("trip");
   const [missionDestination, setMissionDestination] = useState<string | undefined>(undefined);
+  const [missionInitialMessage, setMissionInitialMessage] = useState<string | undefined>(undefined);
   const [copiedPitch, setCopiedPitch] = useState(false);
 
   const openCaseStudy = useCallback((id: CaseStudyId) => {
@@ -43,9 +48,14 @@ export default function PortfolioProvider({ children }: { children: ReactNode })
   }, []);
 
   const openMissionDispatch = useCallback(
-    (mode: MissionModeId = "trip", preselectedDestination?: string) => {
+    (
+      mode: MissionModeId = "trip",
+      preselectedDestination?: string,
+      customInitialMessage?: string,
+    ) => {
       setMissionMode(mode);
       setMissionDestination(preselectedDestination);
+      setMissionInitialMessage(customInitialMessage);
       setMissionOpen(true);
     },
     [],
@@ -91,6 +101,7 @@ export default function PortfolioProvider({ children }: { children: ReactNode })
         onClose={() => setMissionOpen(false)}
         initialMode={missionMode}
         initialDestination={missionDestination}
+        initialMessage={missionInitialMessage}
       />
 
       {/* Global copy confirmation toast */}
