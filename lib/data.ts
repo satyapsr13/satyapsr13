@@ -1,7 +1,16 @@
 // Single source of truth for all portfolio content.
-// Edit here — components read from this file only.
+// Edit here — components read from this file only (re-exported via src/data/data.ts).
+//
+// Replacing "Beyond the Terminal" media:
+// 1. Local assets: drop your .jpg/.webp/.mp4 files into /public/instagram/ (e.g. /public/instagram/run-10k.jpg)
+//    and set `mediaUrl: withBasePath("/instagram/run-10k.jpg")` (or `videoPreviewUrl: withBasePath("/instagram/reel.mp4")`).
+// 2. Remote URLs: set `mediaUrl: "https://..."` directly and add any new image host to `images.remotePatterns` in next.config.mjs.
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+export function withBasePath(path: string): string {
+  return path.startsWith("/") ? `${basePath}${path}` : path;
+}
 
 export const profile = {
   name: "Satya Prakash",
@@ -132,3 +141,202 @@ export const education = {
   period: "2020 — 2024",
   gpa: "7.8 / 10",
 };
+
+// ─── Beyond the Terminal (// LIFE_OUTSIDE_CODE) ──────────────────────────────
+
+export const LIFE_CATEGORIES = [
+  "All",
+  "Endurance & Running",
+  "Cycling",
+  "Travel & Treks",
+  "Remote Desk",
+] as const;
+
+export type LifeCategory = (typeof LIFE_CATEGORIES)[number];
+
+export type LifeSectionMeta = {
+  index: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  instagramHandle: string;
+  instagramProfileUrl: string;
+  ctaLabel: string;
+};
+
+export const LIFE_SECTION_META: LifeSectionMeta = {
+  index: "05",
+  badge: "// LIFE_OUTSIDE_CODE",
+  title: "Beyond the Terminal",
+  subtitle:
+    "Endurance blocks, long MTB loops, Sahyadri gorges, and shipping distributed systems from wherever there is reliable fiber.",
+  instagramHandle: "@satyapsr13",
+  instagramProfileUrl: "https://www.instagram.com/satyapsr13/",
+  ctaLabel: "View on Instagram",
+};
+
+export type OfflineTelemetryStatus = "amber" | "emerald";
+
+export type OfflineTelemetryItem = {
+  id: string;
+  label: string;
+  value: string;
+  statusColor: OfflineTelemetryStatus;
+};
+
+export const OFFLINE_TELEMETRY: OfflineTelemetryItem[] = [
+  {
+    id: "half-marathon",
+    label: "HALF_MARATHON_PREP",
+    value: "10K+ Milestone",
+    statusColor: "emerald",
+  },
+  {
+    id: "mtb-endurance",
+    label: "MTB_ENDURANCE",
+    value: "40KM+ Rides",
+    statusColor: "amber",
+  },
+  {
+    id: "calisthenics",
+    label: "CALISTHENICS",
+    value: "Daily Strength",
+    statusColor: "emerald",
+  },
+  {
+    id: "base",
+    label: "BASE",
+    value: "Remote India",
+    statusColor: "amber",
+  },
+];
+
+export type InstagramPostItem = {
+  id: string;
+  title: string;
+  caption: string;
+  category: Exclude<LifeCategory, "All">;
+  location: string;
+  date: string;
+  mediaType: "photo" | "reel";
+  mediaUrl: string;
+  videoPreviewUrl?: string;
+  instagramUrl: string;
+  statsBadge: string;
+  aspectRatio?: "square" | "portrait" | "landscape";
+};
+
+export const INSTAGRAM_POSTS: InstagramPostItem[] = [
+  {
+    id: "mtb-sambhajinagar-loop",
+    title: "Dawn 40KM+ Deccan Loop",
+    caption:
+      "Rolling out at 05:30 before the heat hits the plateau. Steady Zone-2 cadence, long gravel climbs, and zero traffic on the ridge roads.",
+    category: "Cycling",
+    location: "Chhatrapati Sambhajinagar",
+    date: "Nov 2026",
+    mediaType: "photo",
+    mediaUrl: withBasePath("/instagram/mtb-40km.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    statsBadge: "40KM+ MTB Ride",
+    aspectRatio: "landscape",
+  },
+  {
+    id: "run-10k-milestone",
+    title: "10K Threshold Milestone",
+    caption:
+      "Negative splits through the final 3 km as part of the half-marathon build. Keeping heart-rate drift flat even when the legs get heavy.",
+    category: "Endurance & Running",
+    location: "Madhya Pradesh",
+    date: "Oct 2026",
+    mediaType: "photo",
+    mediaUrl: withBasePath("/instagram/run-10k.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    statsBadge: "10K Run",
+    aspectRatio: "square",
+  },
+  {
+    id: "kashmir-alpine-ridge",
+    title: "High-Altitude Ridge Crossing",
+    caption:
+      "Crisp alpine air above the treeline. Left the laptop behind for five days of steep switchbacks, cold streams, and unobstructed horizons.",
+    category: "Travel & Treks",
+    location: "Kashmir",
+    date: "Sep 2026",
+    mediaType: "reel",
+    mediaUrl: withBasePath("/instagram/kashmir-ridge.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    statsBadge: "3,640m Alpine Trek",
+    aspectRatio: "portrait",
+  },
+  {
+    id: "sandhan-valley-gorge",
+    title: "Sandhan Valley Monsoon Descent",
+    caption:
+      "Boulders, cold waist-deep pools, and echoing canyon walls in the Western Ghats. Technical rappels down the Valley of Shadows.",
+    category: "Travel & Treks",
+    location: "Sandhan Valley",
+    date: "Aug 2026",
+    mediaType: "reel",
+    mediaUrl: withBasePath("/instagram/sandhan-valley.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    statsBadge: "Monsoon Trek",
+    aspectRatio: "portrait",
+  },
+  {
+    id: "calisthenics-morning",
+    title: "06:00 Calisthenics & Core",
+    caption:
+      "Strict pull-ups, dips, and mobility work before opening the IDE. Strength consistency compounds the exact same way clean architecture does.",
+    category: "Endurance & Running",
+    location: "Chhatrapati Sambhajinagar",
+    date: "Aug 2026",
+    mediaType: "photo",
+    mediaUrl: withBasePath("/instagram/calisthenics.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    statsBadge: "Daily Strength",
+    aspectRatio: "square",
+  },
+  {
+    id: "satpura-trail-climb",
+    title: "Satpura Monsoon Trail",
+    caption:
+      "Red soil, dense mist, and endless switchbacks across central India highlands. Best way to clear mental cache after a release sprint.",
+    category: "Travel & Treks",
+    location: "Madhya Pradesh",
+    date: "Jul 2026",
+    mediaType: "photo",
+    mediaUrl: withBasePath("/instagram/mp-highlands.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    statsBadge: "Highland Trail",
+    aspectRatio: "square",
+  },
+  {
+    id: "remote-engineering-desk",
+    title: "Remote Engineering Workstation",
+    caption:
+      "Minimal obsidian setup — Neovim & .NET diagnostics on the left, RabbitMQ queues and production logs on the right, pour-over on standby.",
+    category: "Remote Desk",
+    location: "Remote India",
+    date: "Jul 2026",
+    mediaType: "photo",
+    mediaUrl: withBasePath("/instagram/remote-desk.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    statsBadge: "Remote Setup",
+    aspectRatio: "landscape",
+  },
+  {
+    id: "night-tempo-session",
+    title: "Night Track Tempo Build",
+    caption:
+      "15 km progressive endurance session under stadium lights — dialing in cadence and pacing discipline for race morning.",
+    category: "Endurance & Running",
+    location: "Chhatrapati Sambhajinagar",
+    date: "Nov 2026",
+    mediaType: "reel",
+    mediaUrl: withBasePath("/instagram/night-tempo.svg"),
+    instagramUrl: "https://www.instagram.com/satyapsr13/",
+    statsBadge: "15K Tempo Reel",
+    aspectRatio: "portrait",
+  },
+];

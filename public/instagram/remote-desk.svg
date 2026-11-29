@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#09090B"/>
+  <defs>
+    <radialGradient id="lamp" cx="25%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#lamp)"/>
+  <rect x="250" y="160" width="700" height="390" rx="18" fill="#111114" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <rect x="285" y="200" width="380" height="290" rx="10" fill="#09090B" stroke="#10B981" stroke-opacity="0.3"/>
+  <rect x="685" y="200" width="230" height="290" rx="10" fill="#09090B" stroke="#F59E0B" stroke-opacity="0.3"/>
+  <path d="M315 245H490M315 280H580M315 315H440M315 350H540M315 385H470" stroke="#10B981" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round"/>
+  <path d="M715 255H865M715 295H830M715 335H880" stroke="#F59E0B" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round"/>
+  <path d="M530 550H670M600 550V615M470 615H730" stroke="#ffffff" stroke-opacity="0.2" stroke-width="6" stroke-linecap="round"/>
+  <text x="80" y="685" fill="#A1A1AA" font-family="monospace" font-size="22" letter-spacing="3">DESK // REMOTE INDIA · TERMINAL + COFFEE</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <rect width="800" height="800" fill="#09090B"/>
+  <defs>
+    <radialGradient id="g1" cx="65%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line1" x1="80" y1="560" x2="720" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#g1)"/>
+  <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
+    <path d="M0 160H800M0 320H800M0 480H800M0 640H800M160 0V800M320 0V800M480 0V800M640 0V800"/>
+  </g>
+  <path d="M60 620C170 590 210 470 300 450C390 430 430 510 510 380C590 250 640 280 740 190" stroke="url(#line1)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60 620C170 590 210 470 300 450C390 430 430 510 510 380C590 250 640 280 740 190V700H60V620Z" fill="#10B981" fill-opacity="0.06"/>
+  <circle cx="300" cy="450" r="8" fill="#F59E0B"/>
+  <circle cx="510" cy="380" r="8" fill="#10B981"/>
+  <circle cx="740" cy="190" r="10" fill="#10B981"/>
+  <circle cx="740" cy="190" r="22" stroke="#10B981" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="72" y="720" fill="#A1A1AA" font-family="monospace" font-size="22" letter-spacing="3">SPLIT // 10.4 KM · 4:52/KM · Z4</text>
+</svg>

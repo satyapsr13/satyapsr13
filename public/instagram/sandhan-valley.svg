@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#09090B"/>
+  <defs>
+    <linearGradient id="canyon" x1="400" y1="80" x2="400" y2="950" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#canyon)"/>
+  <path d="M0 0H265L310 240L245 480L330 740L255 1000H0V0Z" fill="#131317" stroke="#ffffff" stroke-opacity="0.08"/>
+  <path d="M800 0H540L485 260L555 510L470 760L545 1000H800V0Z" fill="#16161B" stroke="#ffffff" stroke-opacity="0.08"/>
+  <path d="M400 120V820" stroke="#F59E0B" stroke-opacity="0.55" stroke-width="2.5" stroke-dasharray="10 10"/>
+  <circle cx="400" cy="460" r="14" fill="#10B981"/>
+  <circle cx="400" cy="460" r="34" stroke="#10B981" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="64" y="925" fill="#D4D4D8" font-family="monospace" font-size="22" letter-spacing="3">GORGE // SANDHAN VALLEY · SAHYADRI</text>
+</svg>
