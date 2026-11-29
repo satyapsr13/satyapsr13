@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#09090B"/>
+  <radialGradient id="lb" cx="35%" cy="40%" r="60%">
+    <stop offset="0%" stop-color="#10B981" stop-opacity="0.24"/>
+    <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="800" height="500" fill="url(#lb)"/>
+  <path d="M0 290H800" stroke="#10B981" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M80 335C240 315 380 355 540 330C660 310 720 330 760 325" stroke="#06B6D4" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M180 290L290 205L410 290M430 290L530 225L640 290" stroke="#E4E4E7" stroke-opacity="0.25" stroke-width="2"/>
+  <text x="48" y="452" fill="#A1A1AA" font-family="monospace" font-size="18" letter-spacing="3">LOCAL // KERWA DAM · BHOPAL</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#09090B"/>
+  <radialGradient id="sk" cx="45%" cy="30%" r="60%">
+    <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
+    <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="800" height="500" fill="url(#sk)"/>
+  <path d="M0 180H330L370 365L520 390H800" stroke="#E4E4E7" stroke-opacity="0.45" stroke-width="3"/>
+  <path d="M0 180H330L370 365L520 390H800V500H0V180Z" fill="#121216"/>
+  <path d="M350 180C410 145 480 140 560 155" stroke="#F59E0B" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="48" y="452" fill="#A1A1AA" font-family="monospace" font-size="18" letter-spacing="3">SAHYADRI // KONKAN KADA CLIFF</text>
+</svg>

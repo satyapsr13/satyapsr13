@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#09090B"/>
+  <radialGradient id="hp" cx="50%" cy="25%" r="60%">
+    <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="800" height="500" fill="url(#hp)"/>
+  <path d="M0 340L150 220L280 295L430 155L585 275L710 190L800 255V500H0V340Z" fill="#141418"/>
+  <path d="M0 390L210 265L370 345L540 215L800 350V500H0V390Z" fill="#101014" stroke="#06B6D4" stroke-opacity="0.3" stroke-width="2"/>
+  <text x="48" y="452" fill="#A1A1AA" font-family="monospace" font-size="18" letter-spacing="3">HIMALAYAN PASSES // HIGH ALTITUDE</text>
+</svg>

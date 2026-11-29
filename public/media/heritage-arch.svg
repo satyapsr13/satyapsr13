@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#09090B"/>
+  <radialGradient id="ha" cx="50%" cy="35%" r="55%">
+    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="800" height="500" fill="url(#ha)"/>
+  <path d="M260 390V255C260 180 400 120 400 120C400 120 540 180 540 255V390" stroke="#F59E0B" stroke-opacity="0.55" stroke-width="2.5"/>
+  <path d="M320 390V285C320 235 400 195 400 195C400 195 480 235 480 285V390" stroke="#E4E4E7" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M120 390H680" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+  <text x="48" y="452" fill="#A1A1AA" font-family="monospace" font-size="18" letter-spacing="3">HERITAGE // ARCHITECTURAL LANDMARKS</text>
+</svg>

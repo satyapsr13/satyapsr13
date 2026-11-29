@@ -479,3 +479,257 @@ export const recruiterPitch = {
     `• Contact: satyapsr13@gmail.com | GitHub: ${seoConfig.socialProfiles.github} | LinkedIn: ${seoConfig.socialProfiles.linkedin} | Resume: ${seoConfig.siteUrl}/resume.pdf`,
   ].join("\n"),
 };
+
+// ─── Interactive 3D Expedition Globe & WhatsApp Dispatch ─────────────────────
+
+export type TravelPinCategory =
+  | "Mountains & Treks"
+  | "Heritage & Cities"
+  | "Home Base & Local";
+
+/**
+ * Represents a single destination pin on the 3D Expedition Globe.
+ * Add, edit, or delete entries in `travelGlobeData.visitedLocations` below —
+ * the globe, flight arcs, waypoint log, and boarding pass builder update automatically.
+ */
+export type TravelPin = {
+  /** Unique slug identifier for the pin. */
+  id: string;
+  /** Display name of the destination. */
+  name: string;
+  /** State, mountain range, or region label. */
+  region: string;
+  /** Latitude in decimal degrees. */
+  lat: number;
+  /** Longitude in decimal degrees. */
+  lng: number;
+  /** Story archive badge (e.g., "+14 stories" or "Archive"). */
+  storyCount: string;
+  /** Trip year or season label. */
+  date: string;
+  /** Filter/grouping category shown on the waypoint card. */
+  category: TravelPinCategory;
+  /** Short expedition note shown in the telemetry card. */
+  highlight: string;
+  /** Thumbnail image path (use `withBasePath("/media/...")` for local `/public` files). */
+  thumbnailSrc: string;
+  /** Destination Instagram story/highlight or profile URL. */
+  instagramUrl: string;
+};
+
+export type WhatsAppDispatchConfig = {
+  /** Digits-only international phone number for https://wa.me/<phoneNumber>. */
+  phoneNumber: string;
+  /** Primary trigger label beside the globe. */
+  ctaButtonLabel: string;
+  /** Default opening line pre-filled into the WhatsApp dispatch message. */
+  defaultMessageTemplate: string;
+  /** Selectable trip style tags in the Boarding Pass builder. */
+  upcomingTripIdeas: string[];
+};
+
+export type TravelGlobeData = {
+  badge: string;
+  title: string;
+  subtitle: string;
+  homeBaseId: string;
+  initialFocus: { lat: number; lng: number };
+  whatsappConfig: WhatsAppDispatchConfig;
+  /**
+   * Master list of expedition pins rendered on the 3D globe.
+   * Example entry to add a new stop:
+   * {
+   *   id: "spiti-valley",
+   *   name: "Spiti Valley",
+   *   region: "Himachal Pradesh",
+   *   lat: 32.2461,
+   *   lng: 78.0349,
+   *   storyCount: "+6 stories",
+   *   date: "2027",
+   *   category: "Mountains & Treks",
+   *   highlight: "High-altitude cold desert expedition.",
+   *   thumbnailSrc: withBasePath("/media/himachal-pass.svg"),
+   *   instagramUrl: "https://www.instagram.com/satyapsr13/",
+   * }
+   */
+  visitedLocations: TravelPin[];
+};
+
+export const travelGlobeData: TravelGlobeData = {
+  badge: "// EXPEDITION_GLOBE",
+  title: "Interactive Expedition Log",
+  subtitle:
+    "Drag to orbit, click any glowing beacon, or jump via the flight log to inspect routes across India.",
+  homeBaseId: "anuppur-amarkantak",
+  initialFocus: { lat: 24.2, lng: 77.5 },
+  whatsappConfig: {
+    phoneNumber: "918085746780",
+    ctaButtonLabel: "Co-Pilot Next Expedition",
+    defaultMessageTemplate:
+      "Hey Satya! Checked out your expedition globe on your portfolio. Would love to join/plan a trip together!",
+    upcomingTripIdeas: [
+      "Himalayan Trek",
+      "Endurance Cycling / MTB",
+      "Weekend Road Trip",
+      "Spontaneous Backpacking",
+    ],
+  },
+  visitedLocations: [
+    {
+      id: "kashmir",
+      name: "Kashmir (Gulmarg & Pahalgam)",
+      region: "Jammu & Kashmir",
+      lat: 34.0484,
+      lng: 74.3805,
+      storyCount: "Alpine Archive",
+      date: "2026",
+      category: "Mountains & Treks",
+      highlight: "High-altitude snow trails & alpine valleys.",
+      thumbnailSrc: withBasePath("/instagram/kashmir-ridge.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "dalhousie",
+      name: "Dalhousie Hill Station",
+      region: "Himachal Pradesh",
+      lat: 32.5387,
+      lng: 75.971,
+      storyCount: "+10 stories",
+      date: "2025",
+      category: "Mountains & Treks",
+      highlight: "Himachal mountain trails, deodar ridges, and quiet ridge walks.",
+      thumbnailSrc: withBasePath("/media/himachal-pass.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "manali",
+      name: "Manali",
+      region: "Himachal Pradesh",
+      lat: 32.2432,
+      lng: 77.1892,
+      storyCount: "+14 stories",
+      date: "2025",
+      category: "Mountains & Treks",
+      highlight: "Himalayan passes & high-altitude escapes.",
+      thumbnailSrc: withBasePath("/media/himachal-pass.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "nainital",
+      name: "Nainital",
+      region: "Uttarakhand",
+      lat: 29.3919,
+      lng: 79.4542,
+      storyCount: "+2 stories",
+      date: "2024",
+      category: "Mountains & Treks",
+      highlight: "The Lake City of Uttarakhand — misty hill climbs and ridge viewpoints.",
+      thumbnailSrc: withBasePath("/media/himachal-pass.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "agra",
+      name: "Agra (Taj Mahal)",
+      region: "Uttar Pradesh",
+      lat: 27.1751,
+      lng: 78.0421,
+      storyCount: "+3 stories",
+      date: "2024",
+      category: "Heritage & Cities",
+      highlight: "Historic architectural landmarks at dawn.",
+      thumbnailSrc: withBasePath("/media/heritage-arch.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "jaipur",
+      name: "Jaipur (Jal Mahal)",
+      region: "Rajasthan",
+      lat: 26.9535,
+      lng: 75.8462,
+      storyCount: "+5 stories",
+      date: "2025",
+      category: "Heritage & Cities",
+      highlight: "Pink City & water palace routes.",
+      thumbnailSrc: withBasePath("/media/heritage-arch.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "dwarka-nagari",
+      name: "Dwarka-Nagari",
+      region: "Gujarat",
+      lat: 22.2442,
+      lng: 68.9685,
+      storyCount: "+2 stories",
+      date: "2025",
+      category: "Heritage & Cities",
+      highlight: "Western coastal edge of Gujarat.",
+      thumbnailSrc: withBasePath("/media/coastal-dwarka.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "vadodara",
+      name: "Vadodara",
+      region: "Gujarat",
+      lat: 22.3072,
+      lng: 73.1812,
+      storyCount: "+1 story",
+      date: "2025",
+      category: "Heritage & Cities",
+      highlight: "Gujarat cultural stopover along the western corridor.",
+      thumbnailSrc: withBasePath("/media/heritage-arch.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "omkareshwar-ujjain",
+      name: "Omkareshwar / Ujjain",
+      region: "Madhya Pradesh",
+      lat: 22.2456,
+      lng: 76.1511,
+      storyCount: "+1 story",
+      date: "2024",
+      category: "Heritage & Cities",
+      highlight: "Ancient temple architecture & Narmada banks.",
+      thumbnailSrc: withBasePath("/media/heritage-arch.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "bhopal",
+      name: "Bhopal (Kerwa Dam)",
+      region: "Madhya Pradesh",
+      lat: 23.167,
+      lng: 77.3742,
+      storyCount: "College Roots",
+      date: "2020–2024",
+      category: "Home Base & Local",
+      highlight: "Lakeside rides & college-city roots.",
+      thumbnailSrc: withBasePath("/media/lakeside-bhopal.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "harishchandragad",
+      name: "Harishchandragad & Konkan Kada",
+      region: "Sahyadri, Maharashtra",
+      lat: 19.3863,
+      lng: 73.7782,
+      storyCount: "+8 stories",
+      date: "2026",
+      category: "Mountains & Treks",
+      highlight: "Monsoon Sahyadri cliff treks & Sandhan Valley.",
+      thumbnailSrc: withBasePath("/media/sahyadri-konkan.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+    {
+      id: "anuppur-amarkantak",
+      name: "Anuppur & Amarkantak",
+      region: "Madhya Pradesh",
+      lat: 23.1066,
+      lng: 81.6897,
+      storyCount: "+5 stories",
+      date: "Home Base",
+      category: "Home Base & Local",
+      highlight: "Home base, forest trails & Narmada origin.",
+      thumbnailSrc: withBasePath("/media/amarkantak-origin.svg"),
+      instagramUrl: "https://www.instagram.com/satyapsr13/",
+    },
+  ],
+};
