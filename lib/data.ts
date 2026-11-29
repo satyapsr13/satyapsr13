@@ -1,6 +1,8 @@
 // Single source of truth for all portfolio content.
 // Edit here — components read from this file only.
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const profile = {
   name: "Satya Prakash",
   handle: "satyapsr13",
@@ -8,7 +10,7 @@ export const profile = {
   subRole: "with full-stack Flutter ownership",
   location: "India",
   email: "satyapsr13@gmail.com",
-  resume: "/Satya_Prakash_Resume.pdf",
+  resume: `${basePath}/Satya_Prakash_Resume.pdf`,
   summary:
     "3+ years shipping production .NET Core microservices, asynchronous message-driven architectures and high-throughput systems — and owning the Flutter clients that sit on top of them.",
   links: {
