@@ -424,6 +424,7 @@ export const lifeOutsideCodeData = {
 
 export const seoConfig = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://satyapsr13.github.io/satyapsr13",
+  googleSiteVerification: "MGhPQn4XmcYxBip_CIvdyul7uZMdXRjSGDqoZuikPdY",
   fullName: "Satya Prakash",
   alternateNames: ["satyapsr13", "@satyapsr13", "Satya Prakash Singh Rathour"],
   handle: "satyapsr13",

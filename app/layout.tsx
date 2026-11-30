@@ -51,6 +51,9 @@ export const metadata: Metadata = {
       follow: true,
     },
   },
+  verification: {
+    google: seoConfig.googleSiteVerification,
+  },
 };
 
 export const viewport: Viewport = {
