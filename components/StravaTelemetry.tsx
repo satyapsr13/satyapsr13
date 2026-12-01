@@ -21,6 +21,7 @@ import {
   type StravaActivityDiscipline,
   type StravaFeaturedActivity,
 } from "@/src/data/data";
+import PaceElevationSimulator from "./PaceElevationSimulator";
 import { usePortfolioOverlays } from "./PortfolioProvider";
 
 const DISCIPLINE_FILTERS: Array<"All" | StravaActivityDiscipline> = [
@@ -451,6 +452,9 @@ export default function StravaTelemetry() {
           </motion.div>
         </div>
       </div>
+
+      {/* Interactive Pace & Elevation Simulator */}
+      <PaceElevationSimulator />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { motion, type Variants } from "framer-motion";
 import { ArrowDownRight, Check, Compass, Copy, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { heroMetrics, profile, telemetry } from "@/lib/data";
+import KudosButton from "./KudosButton";
 import PacketMesh from "./PacketMesh";
 import { usePortfolioOverlays } from "./PortfolioProvider";
 import { CountUp, LiveDot } from "./ui";
@@ -108,7 +109,12 @@ export default function Hero() {
         animate="show"
         className="mx-auto w-full max-w-6xl px-6 pb-16"
       >
-        <TelemetryBadge />
+        <div className="flex flex-wrap items-center gap-3">
+          <TelemetryBadge />
+          <motion.div variants={fadeUp(0.15)}>
+            <KudosButton compact />
+          </motion.div>
+        </div>
 
         <h1 className="mt-8 text-[clamp(2.6rem,7vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-white">
           <SplitWords text={profile.name} />

@@ -7,7 +7,8 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "framer-motion";
-import { useEffect, useState, type ReactNode } from "react";
+import { RotateCcw, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 /* ───────────────────────── shared card shell ───────────────────────── */
 
@@ -53,8 +54,8 @@ function TelemetryCard({
         style={{ background: glow }}
       />
 
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <div>
+      <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-signal">
             {eyebrow}
           </p>
@@ -72,208 +73,468 @@ function TelemetryCard({
   );
 }
 
-/* ───────────────────────── 1. Chess Card ───────────────────────── */
+/* ───────────────────────── 1. Playable 2-Move Chess Puzzle ───────────────────────── */
 
-type Square = { col: number; row: number; algebraic: string };
+type PieceType = "K" | "Q" | "R" | "N" | "P";
+type ChessPiece = {
+  id: string;
+  side: "w" | "b";
+  type: PieceType;
+  col: number;
+  row: number;
+};
 
-const KNIGHT_TOUR: Square[] = [
-  { col: 1, row: 3, algebraic: "b1" },
-  { col: 2, row: 1, algebraic: "c3" },
-  { col: 0, row: 2, algebraic: "a2" },
-  { col: 2, row: 3, algebraic: "c1" },
-  { col: 3, row: 1, algebraic: "d3" },
+const FILES = ["a", "b", "c", "d", "e"] as const;
+const RANKS = ["5", "4", "3", "2", "1"] as const;
+
+const toAlgebraic = (col: number, row: number) => `${FILES[col]}${RANKS[row]}`;
+
+/**
+ * 2-Move Forced Royal Fork Puzzle on 5x5 (a1–e5):
+ * White: Ka1 (0,4), Rc2 (2,3), Nb2 (1,3)
+ * Black: Kd5 (3,0), Qe5 (4,0), Re4 (4,1), Pd4 (3,1)
+ * Move 1: 1. Rc5+!! (2,3 -> 2,0). Black must reply 1... Kxc5 (3,0 -> 2,0).
+ * Move 2: 2. Nd3+!! (1,3 -> 3,2) — forks King (c5) & Queen (e5).
+ */
+const INITIAL_PIECES: ChessPiece[] = [
+  { id: "wk", side: "w", type: "K", col: 0, row: 4 },
+  { id: "wr", side: "w", type: "R", col: 2, row: 3 },
+  { id: "wn", side: "w", type: "N", col: 1, row: 3 },
+  { id: "bk", side: "b", type: "K", col: 3, row: 0 },
+  { id: "bq", side: "b", type: "Q", col: 4, row: 0 },
+  { id: "br", side: "b", type: "R", col: 4, row: 1 },
+  { id: "bp", side: "b", type: "P", col: 3, row: 1 },
 ];
 
-const CELL = 36;
-const BOARD_OFFSET_X = 28;
-const BOARD_OFFSET_Y = 12;
+function getLegalMovesForWhite(piece: ChessPiece, pieces: ChessPiece[]): Array<{ col: number; row: number }> {
+  const occupiedBy = (c: number, r: number) => pieces.find((p) => p.col === c && p.row === r);
+  const inBounds = (c: number, r: number) => c >= 0 && c < 5 && r >= 0 && r < 5;
+  const moves: Array<{ col: number; row: number }> = [];
 
-function centerOf(sq: Square) {
-  return {
-    x: BOARD_OFFSET_X + sq.col * CELL + CELL / 2,
-    y: BOARD_OFFSET_Y + sq.row * CELL + CELL / 2,
-  };
+  if (piece.type === "N") {
+    const deltas = [
+      [1, 2],
+      [2, 1],
+      [-1, 2],
+      [-2, 1],
+      [1, -2],
+      [2, -1],
+      [-1, -2],
+      [-2, -1],
+    ];
+    for (const [dc, dr] of deltas) {
+      const nc = piece.col + dc;
+      const nr = piece.row + dr;
+      if (!inBounds(nc, nr)) continue;
+      const hit = occupiedBy(nc, nr);
+      if (!hit || hit.side === "b") moves.push({ col: nc, row: nr });
+    }
+  } else if (piece.type === "R") {
+    const dirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ];
+    for (const [dc, dr] of dirs) {
+      let nc = piece.col + dc;
+      let nr = piece.row + dr;
+      while (inBounds(nc, nr)) {
+        const hit = occupiedBy(nc, nr);
+        if (!hit) {
+          moves.push({ col: nc, row: nr });
+        } else {
+          if (hit.side === "b") moves.push({ col: nc, row: nr });
+          break;
+        }
+        nc += dc;
+        nr += dr;
+      }
+    }
+  } else if (piece.type === "K") {
+    for (let dc = -1; dc <= 1; dc++) {
+      for (let dr = -1; dr <= 1; dr++) {
+        if (dc === 0 && dr === 0) continue;
+        const nc = piece.col + dc;
+        const nr = piece.row + dr;
+        if (!inBounds(nc, nr)) continue;
+        const hit = occupiedBy(nc, nr);
+        if (!hit || hit.side === "b") moves.push({ col: nc, row: nr });
+      }
+    }
+  }
+
+  return moves;
 }
 
+function PieceGlyph({ piece }: { piece: ChessPiece }) {
+  const isWhite = piece.side === "w";
+  const fill = isWhite ? "#FAFAFA" : "#18181B";
+  const stroke = isWhite ? "#06B6D4" : "#F59E0B";
+
+  if (piece.type === "N") {
+    return (
+      <svg viewBox="0 0 28 28" className="h-6 w-6" aria-hidden>
+        <path
+          d="M7 22h14l-1-3-3-2 2-6-3-5-4 1-5 4 3 2-3 4z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (piece.type === "R") {
+    return (
+      <svg viewBox="0 0 28 28" className="h-6 w-6" aria-hidden>
+        <path
+          d="M8 22h12v-2H8zm2-2 1-9h6l1 9zM8 11V6h3v2h2V6h2v2h2V6h3v5z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={1.4}
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (piece.type === "Q") {
+    return (
+      <svg viewBox="0 0 28 28" className="h-6 w-6" aria-hidden>
+        <path
+          d="M7 21h14l-1-2H8zm1-2L6 9l5 4 3-7 3 7 5-4-2 10z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={1.4}
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (piece.type === "K") {
+    return (
+      <svg viewBox="0 0 28 28" className="h-6 w-6" aria-hidden>
+        <path
+          d="M14 4v5M11.5 6.5h5M8 21h12l1-6-4-4h-6l-4 4z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 28 28" className="h-5 w-5" aria-hidden>
+      <circle cx="14" cy="10" r="3.5" fill={fill} stroke={stroke} strokeWidth={1.4} />
+      <path d="M9 22h10l-2-8h-6z" fill={fill} stroke={stroke} strokeWidth={1.4} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const PIECE_NAME: Record<PieceType, string> = {
+  K: "King",
+  Q: "Queen",
+  R: "Rook",
+  N: "Knight",
+  P: "Pawn",
+};
+
 function ChessCard({ delay }: { delay: number }) {
-  const reduce = useReducedMotion();
-  const [step, setStep] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(true);
-  const [hovered, setHovered] = useState(false);
+  const [pieces, setPieces] = useState<ChessPiece[]>(INITIAL_PIECES);
+  const [stage, setStage] = useState<0 | 1 | 2>(0); // 0 = find 1.Rc5+, 1 = find 2.Nd3+, 2 = solved
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    tone: "neutral" | "amber" | "emerald";
+    text: string;
+  }>({
+    tone: "neutral",
+    text: "White to move · Find the 2-move Royal Fork",
+  });
+  const timerRefs = useRef<number[]>([]);
 
-  useEffect(() => {
-    if (reduce || !autoPlay) return;
-    const ms = hovered ? 1150 : 2100;
-    const id = window.setInterval(() => {
-      setStep((s) => (s + 1) % KNIGHT_TOUR.length);
-    }, ms);
-    return () => window.clearInterval(id);
-  }, [reduce, autoPlay, hovered]);
+  const clearTimers = useCallback(() => {
+    timerRefs.current.forEach((id) => window.clearTimeout(id));
+    timerRefs.current = [];
+  }, []);
 
-  const current = KNIGHT_TOUR[step];
-  const prev = KNIGHT_TOUR[(step - 1 + KNIGHT_TOUR.length) % KNIGHT_TOUR.length];
-  const fromPt = centerOf(prev);
-  const toPt = centerOf(current);
-  // L-shaped SVG path (2 vertical/horizontal + 1 perpendicular)
-  const elbowX = fromPt.x;
-  const elbowY = toPt.y;
-  const trailPath = `M ${fromPt.x} ${fromPt.y} L ${elbowX} ${elbowY} L ${toPt.x} ${toPt.y}`;
+  useEffect(() => () => clearTimers(), [clearTimers]);
 
-  const handleSimulateMove = () => {
-    setStep((s) => (s + 1) % KNIGHT_TOUR.length);
+  const resetPuzzle = useCallback(() => {
+    clearTimers();
+    setPieces(INITIAL_PIECES);
+    setStage(0);
+    setSelectedId(null);
+    setDraggedId(null);
+    setFeedback({
+      tone: "neutral",
+      text: "White to move · Find the 2-move Royal Fork",
+    });
+  }, [clearTimers]);
+
+  const selectedPiece = useMemo(
+    () => pieces.find((p) => p.id === selectedId && p.side === "w") ?? null,
+    [pieces, selectedId],
+  );
+
+  const legalTargets = useMemo(
+    () => (selectedPiece && stage < 2 ? getLegalMovesForWhite(selectedPiece, pieces) : []),
+    [selectedPiece, pieces, stage],
+  );
+
+  const attemptMove = useCallback(
+    (piece: ChessPiece, toCol: number, toRow: number) => {
+      if (stage >= 2 || piece.side !== "w") return;
+      const isLegal = getLegalMovesForWhite(piece, pieces).some(
+        (m) => m.col === toCol && m.row === toRow,
+      );
+      if (!isLegal) return;
+
+      setSelectedId(null);
+      setDraggedId(null);
+
+      // Stage 0 expects 1. Rc5+ (wr -> col 2, row 0)
+      if (stage === 0) {
+        if (piece.id === "wr" && toCol === 2 && toRow === 0) {
+          setPieces((prev) =>
+            prev
+              .filter((p) => !(p.col === 2 && p.row === 0))
+              .map((p) => (p.id === "wr" ? { ...p, col: 2, row: 0 } : p)),
+          );
+          setFeedback({
+            tone: "emerald",
+            text: "1. Rc5+!! Forced reply incoming...",
+          });
+
+          const t = window.setTimeout(() => {
+            setPieces((prev) =>
+              prev
+                .filter((p) => p.id !== "wr")
+                .map((p) => (p.id === "bk" ? { ...p, col: 2, row: 0 } : p)),
+            );
+            setStage(1);
+            setFeedback({
+              tone: "neutral",
+              text: "1... Kxc5 — Now deliver the Knight Fork!",
+            });
+          }, 420);
+          timerRefs.current.push(t);
+        } else {
+          setFeedback({
+            tone: "amber",
+            text: `Try Another Line (${piece.type}${toAlgebraic(toCol, toRow)} doesn't force the King onto c5).`,
+          });
+        }
+        return;
+      }
+
+      // Stage 1 expects 2. Nd3+ (wn -> col 3, row 2)
+      if (stage === 1) {
+        if (piece.id === "wn" && toCol === 3 && toRow === 2) {
+          setPieces((prev) =>
+            prev.map((p) => (p.id === "wn" ? { ...p, col: 3, row: 2 } : p)),
+          );
+          setStage(2);
+          setFeedback({
+            tone: "emerald",
+            text: "Tactic Found — Fork! 2. Nd3+ wins the Queen.",
+          });
+        } else {
+          setFeedback({
+            tone: "amber",
+            text: "Try Another Line — check King (c5) & Queen (e5) together.",
+          });
+        }
+      }
+    },
+    [pieces, stage],
+  );
+
+  const handleSquareClick = (col: number, row: number) => {
+    if (stage >= 2) return;
+    const targetLegal = legalTargets.some((m) => m.col === col && m.row === row);
+    if (selectedPiece && targetLegal) {
+      attemptMove(selectedPiece, col, row);
+      return;
+    }
+
+    const clickedPiece = pieces.find((p) => p.col === col && p.row === row);
+    if (clickedPiece && clickedPiece.side === "w") {
+      setSelectedId((prev) => (prev === clickedPiece.id ? null : clickedPiece.id));
+    } else {
+      setSelectedId(null);
+    }
   };
+
+  const showSolution = () => {
+    resetPuzzle();
+    const t1 = window.setTimeout(() => {
+      setPieces((prev) =>
+        prev.map((p) => (p.id === "wr" ? { ...p, col: 2, row: 0 } : p)),
+      );
+      setFeedback({ tone: "emerald", text: "1. Rc5+!! Deflecting Black's King" });
+    }, 150);
+    const t2 = window.setTimeout(() => {
+      setPieces((prev) =>
+        prev
+          .filter((p) => p.id !== "wr")
+          .map((p) => (p.id === "bk" ? { ...p, col: 2, row: 0 } : p)),
+      );
+      setStage(1);
+      setFeedback({ tone: "neutral", text: "1... Kxc5 (forced)" });
+    }, 750);
+    const t3 = window.setTimeout(() => {
+      setPieces((prev) =>
+        prev.map((p) => (p.id === "wn" ? { ...p, col: 3, row: 2 } : p)),
+      );
+      setStage(2);
+      setFeedback({
+        tone: "emerald",
+        text: "Tactic Found — Fork! 2. Nd3+ (c5 + e5).",
+      });
+    }, 1350);
+    timerRefs.current.push(t1, t2, t3);
+  };
+
+  const feedbackStyle =
+    feedback.tone === "emerald"
+      ? "border-uptime/40 bg-uptime/10 text-uptime"
+      : feedback.tone === "amber"
+        ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+        : "border-white/10 bg-panel text-zinc-300";
 
   return (
     <TelemetryCard
       eyebrow="STRATEGY // 64_SQUARES"
-      title="Chess"
-      footer="Tactical Pattern Recognition · Endgame Focus"
+      title="Playable Chess Puzzle"
+      footer="Tactical Pattern Recognition · 2-Move Royal Fork"
       delay={delay}
       badge={
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={handleSimulateMove}
-            className="rounded-lg border border-signal/35 bg-signal/10 px-2.5 py-1 font-mono text-[10px] text-signal transition hover:border-signal/60 hover:bg-signal/20"
+            onClick={showSolution}
+            className="rounded-lg border border-signal/35 bg-signal/10 px-2.5 py-1 font-mono text-[10px] text-signal transition hover:border-signal/60"
           >
-            Simulate Move
+            Show Solution
           </button>
           <button
             type="button"
-            aria-pressed={autoPlay}
-            onClick={() => setAutoPlay((v) => !v)}
-            className="rounded-lg border border-white/10 bg-obsidian px-2 py-1 font-mono text-[10px] text-zinc-400 transition hover:text-white"
-            title={autoPlay ? "Pause loop" : "Resume loop"}
+            onClick={resetPuzzle}
+            aria-label="Reset chess puzzle"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-obsidian px-2 py-1 font-mono text-[10px] text-zinc-400 transition hover:text-white"
           >
-            {autoPlay ? "auto" : "step"}
+            <RotateCcw className="h-3 w-3" />
+            Reset
           </button>
         </div>
       }
     >
-      <div
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        className="flex flex-col items-center justify-between gap-4 rounded-xl border border-white/[0.06] bg-obsidian/90 p-3.5 sm:flex-row"
-      >
-        <svg viewBox="0 0 200 168" className="h-36 w-44 shrink-0" aria-hidden>
-          {/* 4x4 tactical board */}
-          {Array.from({ length: 4 }).map((_, row) =>
-            Array.from({ length: 4 }).map((__, col) => {
+      <div className="flex flex-col items-center gap-4 rounded-xl border border-white/[0.06] bg-obsidian/90 p-3.5 sm:flex-row sm:items-stretch">
+        {/* 5x5 interactive tactical board */}
+        <div
+          role="grid"
+          aria-label="5 by 5 tactical chess puzzle board"
+          className="relative grid shrink-0 grid-cols-5 gap-0.5 rounded-xl border border-white/10 bg-panel p-1.5"
+        >
+          {RANKS.map((rank, row) =>
+            FILES.map((file, col) => {
+              const piece = pieces.find((p) => p.col === col && p.row === row);
               const isDark = (row + col) % 2 === 1;
-              const isTarget = current.col === col && current.row === row;
-              const isPrev = prev.col === col && prev.row === row;
+              const isSelected = Boolean(piece && piece.id === selectedId);
+              const isLegal = legalTargets.some((m) => m.col === col && m.row === row);
+              const isForkSquare = stage === 2 && ((col === 2 && row === 0) || (col === 4 && row === 0) || (col === 3 && row === 2));
+
               return (
-                <g key={`${row}-${col}`}>
-                  <rect
-                    x={BOARD_OFFSET_X + col * CELL}
-                    y={BOARD_OFFSET_Y + row * CELL}
-                    width={CELL}
-                    height={CELL}
-                    rx={4}
-                    fill={isDark ? "#111114" : "#18181D"}
-                    stroke={isTarget ? "#06B6D4" : isPrev ? "rgba(6,182,212,0.35)" : "rgba(255,255,255,0.06)"}
-                    strokeWidth={isTarget ? 1.4 : 0.8}
-                  />
-                  {isTarget && (
-                    <motion.rect
-                      key={`pulse-${step}`}
-                      x={BOARD_OFFSET_X + col * CELL + 2}
-                      y={BOARD_OFFSET_Y + row * CELL + 2}
-                      width={CELL - 4}
-                      height={CELL - 4}
-                      rx={3}
-                      fill="rgba(6,182,212,0.16)"
-                      initial={{ opacity: 0.9 }}
-                      animate={{ opacity: [0.9, 0.25, 0.55] }}
-                      transition={{ duration: 0.9 }}
-                    />
+                <button
+                  key={`${file}${rank}`}
+                  type="button"
+                  onClick={() => handleSquareClick(col, row)}
+                  onDragOver={(e) => {
+                    if (draggedId) e.preventDefault();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const p = pieces.find((item) => item.id === draggedId);
+                    if (p) attemptMove(p, col, row);
+                  }}
+                  aria-label={`Square ${file}${rank}${piece ? `, ${piece.side === "w" ? "White" : "Black"} ${PIECE_NAME[piece.type]}` : ""}${isLegal ? ", legal destination" : ""}`}
+                  className={`relative flex h-9 w-9 items-center justify-center rounded transition sm:h-10 sm:w-10 ${
+                    isForkSquare
+                      ? "bg-uptime/20 ring-1 ring-uptime/70"
+                      : isSelected
+                        ? "bg-signal/25 ring-1 ring-signal"
+                        : isDark
+                          ? "bg-[#111114]"
+                          : "bg-[#191920]"
+                  } ${isLegal ? "hover:ring-1 hover:ring-signal" : ""}`}
+                >
+                  {/* Rank / File micro coordinate labels */}
+                  {col === 0 && (
+                    <span className="pointer-events-none absolute left-0.5 top-0.5 font-mono text-[8px] text-zinc-600">
+                      {rank}
+                    </span>
                   )}
-                </g>
+                  {row === 4 && (
+                    <span className="pointer-events-none absolute bottom-0.5 right-1 font-mono text-[8px] text-zinc-600">
+                      {file}
+                    </span>
+                  )}
+
+                  {isLegal && !piece && (
+                    <span className="h-2.5 w-2.5 rounded-full bg-signal/60 shadow-[0_0_8px_#06B6D4]" />
+                  )}
+                  {isLegal && piece && (
+                    <span className="pointer-events-none absolute inset-0.5 rounded ring-2 ring-amber-400/75" />
+                  )}
+
+                  {piece && (
+                    <span
+                      draggable={piece.side === "w" && stage < 2}
+                      onDragStart={() => {
+                        setDraggedId(piece.id);
+                        setSelectedId(piece.id);
+                      }}
+                      onDragEnd={() => setDraggedId(null)}
+                      className={
+                        piece.side === "w" && stage < 2 ? "cursor-grab active:cursor-grabbing" : ""
+                      }
+                    >
+                      <PieceGlyph piece={piece} />
+                    </span>
+                  )}
+                </button>
               );
             }),
           )}
+        </div>
 
-          {/* Coordinate markers */}
-          {["a", "b", "c", "d"].map((file, i) => (
-            <text
-              key={file}
-              x={BOARD_OFFSET_X + i * CELL + CELL / 2}
-              y={164}
-              textAnchor="middle"
-              fill="#06B6D4"
-              fillOpacity={0.55}
-              fontSize={9}
-              fontFamily="monospace"
-            >
-              {file}
-            </text>
-          ))}
-          {["4", "3", "2", "1"].map((rank, i) => (
-            <text
-              key={rank}
-              x={14}
-              y={BOARD_OFFSET_Y + i * CELL + CELL / 2 + 3}
-              textAnchor="middle"
-              fill="#06B6D4"
-              fillOpacity={0.55}
-              fontSize={9}
-              fontFamily="monospace"
-            >
-              {rank}
-            </text>
-          ))}
-
-          {/* L-shaped fading cyan trail */}
-          <motion.path
-            key={`trail-${step}`}
-            d={trailPath}
-            fill="none"
-            stroke="#06B6D4"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="120"
-            initial={reduce ? false : { strokeDashoffset: 120, opacity: 0.95 }}
-            animate={{ strokeDashoffset: 0, opacity: 0.45 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-          />
-
-          {/* Minimalist geometric SVG Knight */}
-          <motion.g
-            initial={false}
-            animate={{ x: toPt.x, y: toPt.y }}
-            transition={
-              reduce
-                ? { duration: 0 }
-                : { type: "spring", stiffness: 260, damping: 22 }
-            }
-          >
-            <circle r={11} fill="rgba(6,182,212,0.16)" stroke="#06B6D4" strokeWidth={1.2} />
-            <path
-              d="M -4 6 L 5 6 L 4 3 L 2 1 L 4 -3 L 2 -6 L -1 -5 L -4 -2 L -2 0 L -4 3 Z"
-              fill="#E4E4E7"
-              stroke="#06B6D4"
-              strokeWidth={0.8}
-              strokeLinejoin="round"
-            />
-          </motion.g>
-        </svg>
-
-        <div className="flex w-full flex-col justify-between gap-2 font-mono text-xs sm:w-auto sm:text-right">
+        {/* Status & puzzle telemetry */}
+        <div className="flex w-full flex-1 flex-col justify-between gap-3">
           <div>
-            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
-              ACTIVE_LINE
-            </span>
-            <p className="mt-0.5 text-sm font-semibold text-signal">
-              N{prev.algebraic} → N{current.algebraic}
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+              <span>{stage === 2 ? "SOLVED" : `MOVE ${stage + 1} OF 2`}</span>
+              <span className="text-signal">5×5 ENDGAME</span>
+            </div>
+
+            <div className={`mt-2 rounded-xl border px-3 py-2.5 font-mono text-xs leading-relaxed ${feedbackStyle}`}>
+              {stage === 2 && <Sparkles className="mr-1.5 inline h-3.5 w-3.5" />}
+              {feedback.text}
+            </div>
+          </div>
+
+          <div className="space-y-1.5 font-mono text-[10px] text-zinc-400">
+            <p>Click or drag a White piece (cyan outline) to move.</p>
+            <p className="text-zinc-500">
+              {stage === 0
+                ? "Hint: A sacrifice can lure the King onto a forkable square."
+                : stage === 1
+                  ? "Hint: Jump the Knight where it hits King & Queen together."
+                  : "1. Rc5+ Kxc5 2. Nd3+ (Royal Fork)"}
             </p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-panel px-2.5 py-1.5 text-[11px] text-zinc-300">
-            Knight Fork · L-Path
-          </div>
-          <span className="text-[10px] text-zinc-500">
-            Click &ldquo;Simulate Move&rdquo; to step
-          </span>
         </div>
       </div>
     </TelemetryCard>
@@ -471,7 +732,6 @@ function RunningCard({ delay }: { delay: number }) {
         className="rounded-xl border border-white/[0.06] bg-obsidian/90 p-3.5"
       >
         <div className="flex items-center gap-4">
-          {/* Cadence pulse ring + runner silhouette */}
           <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
             <motion.span
               aria-hidden
@@ -496,7 +756,6 @@ function RunningCard({ delay }: { delay: number }) {
             </svg>
           </div>
 
-          {/* Continuous ECG / pace waveform */}
           <div className="relative h-20 flex-1 overflow-hidden">
             <svg viewBox="0 0 240 84" className="h-full w-full" aria-hidden>
               <line x1="0" y1="42" x2="240" y2="42" stroke="rgba(255,255,255,0.06)" strokeWidth={1} />
@@ -570,7 +829,6 @@ function CyclingCard({ delay }: { delay: number }) {
         className="rounded-xl border border-white/[0.06] bg-obsidian/90 p-3.5"
       >
         <svg viewBox="0 0 320 124" className="h-28 w-full" aria-hidden>
-          {/* Bike frame */}
           <path
             d="M 74 62 L 136 62 L 166 26 L 106 26 Z M 136 62 L 154 18 M 106 26 L 98 16 M 150 18 L 164 18"
             fill="none"
@@ -580,7 +838,6 @@ function CyclingCard({ delay }: { delay: number }) {
             strokeLinejoin="round"
           />
 
-          {/* Rear & Front spoked wheels rotating */}
           {[74, 174].map((cx) => (
             <g key={cx} transform={`translate(${cx}, 62)`}>
               <circle r={24} fill="none" stroke="#06B6D4" strokeWidth={2.2} strokeOpacity={0.85} />
@@ -597,7 +854,6 @@ function CyclingCard({ delay }: { delay: number }) {
             </g>
           ))}
 
-          {/* Sahyadri / Deccan ridge elevation contour underneath */}
           <path
             d="M 14 114 Q 68 106 112 96 T 208 92 T 306 76"
             fill="none"
@@ -607,7 +863,6 @@ function CyclingCard({ delay }: { delay: number }) {
             strokeDasharray="4 4"
           />
 
-          {/* Climbing elevation beacon moving along ridge */}
           {!reduce ? (
             <motion.circle
               r={4.5}
@@ -647,7 +902,7 @@ export default function InterestsTelemetryGrid() {
           {`// OFF_CLOCK_MODULES · INTERACTIVE`}
         </p>
         <span className="font-mono text-[11px] text-zinc-500">
-          hover or click modules to inspect telemetry
+          play the puzzle or hover modules to inspect telemetry
         </span>
       </div>
 

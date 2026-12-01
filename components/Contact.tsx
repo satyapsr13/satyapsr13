@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Check, Compass, Copy, FileText, Mail } from "lucide-react";
 import { useState } from "react";
 import { LIFE_SECTION_META, profile } from "@/src/data/data";
+import KudosButton from "./KudosButton";
 import { usePortfolioOverlays } from "./PortfolioProvider";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon, LiveDot } from "./ui";
 
@@ -108,10 +109,11 @@ export default function Contact() {
 export function Footer() {
   return (
     <footer className="border-t border-white/[0.06]">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-8 font-mono text-[11px] text-zinc-600 sm:flex-row">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 font-mono text-[11px] text-zinc-600 sm:flex-row">
         <span>
           © {new Date().getFullYear()} {profile.name} · {profile.handle}
         </span>
+        <KudosButton />
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-uptime" />
           all systems operational · built with Next.js + Framer Motion
