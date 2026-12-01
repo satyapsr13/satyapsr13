@@ -24,6 +24,7 @@ import {
 } from "@/src/data/data";
 import ExpeditionChronicle from "./ExpeditionChronicle";
 import InstagramEmbedPlayer from "./InstagramEmbedPlayer";
+import InterestsTelemetryGrid from "./InterestsTelemetryGrid";
 import { usePortfolioOverlays } from "./PortfolioProvider";
 import StravaTelemetry from "./StravaTelemetry";
 
@@ -505,7 +506,10 @@ export default function LifeOutsideCode() {
           })}
         </motion.div>
 
-        {/* 2. Interactive 3D Expedition Globe + Flight Log */}
+        {/* 2. Interactive Off-Clock Telemetry Modules (Chess, Coding, Running, Cycling) */}
+        <InterestsTelemetryGrid />
+
+        {/* 3. Interactive 3D Expedition Globe + Flight Log */}
         <TravelGlobe onOpenTripModal={openTripModal} />
 
         {/* 3. 2024 -> 2026 Expedition Chronicle Timeline */}
